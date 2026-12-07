@@ -1,101 +1,218 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import { profile } from '../data/cv';
+import { profile, research } from '../data/cv';
 import { asset } from '../lib/rich';
 
-// Headshot is optional: put the file in src/assets/ and set profile.photo.
+// Portrait: a photo with the background removed (transparent PNG or WebP), cut at the waist or chest.
+// Put the file in src/assets/ and set profile.photo. Until then a silhouette holds the place.
 const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/*.{jpg,jpeg,png,webp,avif}');
 const photoKey = profile.photo ? `../assets/${profile.photo}` : null;
 const photo = photoKey && photos[photoKey] ? (await photos[photoKey]()).default : null;
 
-// Profile links, separated by slashes in the classic academic style. Missing ones are skipped.
+// One summary up front; "Read more" opens the undergraduate research story.
+// Left out: the interests sentence (the Research Interests section lists them) and the
+// ANTS work paragraph (the summary and Experience section already cover it).
+const [lead, , undergrad] = profile.bio;
+const more = [undergrad, research.statement[1]];
+
+// Profile links. Missing ones are skipped.
 const links = [
-  { label: 'Email', href: `mailto:${profile.email}` },
-  { label: 'CV', href: asset(profile.cvFile), download: true },
-  { label: 'Google Scholar', href: profile.scholar, external: true },
-  { label: 'ORCID', href: profile.orcid, external: true },
-  { label: 'GitHub', href: profile.github, external: true },
-  { label: 'LinkedIn', href: profile.linkedin, external: true },
-].filter((l): l is typeof l & { href: string } => !!l.href);
+  { label: 'Google Scholar', icon: 'scholar', href: profile.scholar },
+  { label: 'ORCID', icon: 'orcid', href: profile.orcid },
+  { label: 'GitHub', icon: 'github', href: profile.github },
+  { label: 'LinkedIn', icon: 'linkedin', href: profile.linkedin },
+].filter((l): l is { label: string; icon: 'scholar' | 'orcid' | 'github' | 'linkedin'; href: string } => !!l.href);
 ---
 
-<header id="top" class="container-page relative pt-10 md:pt-20">
-  <button
-    type="button"
-    data-theme-toggle
-    class="icon-btn absolute right-5 top-6 size-11 md:right-8 md:top-8 md:size-10"
-    aria-label="Toggle color theme"
-  >
-    <Icon name="sun" class="hidden dark:block" />
-    <Icon name="moon" class="block dark:hidden" />
-  </button>
-
-  <div class="grid items-start gap-6 md:grid-cols-[1fr_11rem] md:gap-10">
-    <div data-hero-portrait class="md:order-2">
-      <div class="size-24 overflow-hidden rounded-full border border-line md:size-44">
-        {photo ? (
-          <Image
-            src={photo}
-            alt={`Portrait of ${profile.name}`}
-            widths={[192, 352]}
-            sizes="(min-width: 768px) 11rem, 6rem"
-            loading="eager"
-            fetchpriority="high"
-            class="size-full object-cover"
-          />
-        ) : (
-          <div class="portrait-placeholder grid size-full place-items-center">
-            <span class="font-mono text-2xl font-medium text-faint md:text-4xl">{profile.initials}</span>
+<header id="top" class="overflow-x-clip">
+  <div class="container-page">
+    <div class="grid border-b border-line md:grid-cols-[1.25fr_1fr] lg:grid-cols-[1fr_27rem] md:items-end md:gap-x-10 lg:gap-x-14">
+      <div data-portrait class="portrait md:order-2" data-hero-portrait>
+        <div class="blob-wrap" data-blob-wrap aria-hidden="true">
+          <div class="absolute inset-0" data-blob-squish>
+            <div class="blob" data-blob></div>
+            <div class="blob-ring" data-blob-ring></div>
           </div>
-        )}
+        </div>
+        <div class="figure" data-figure>
+          {photo ? (
+            <Image
+              src={photo}
+              alt={`Portrait of ${profile.name}`}
+              widths={[260, 400, 560, 760]}
+              sizes="(min-width: 1024px) 19.5rem, (min-width: 768px) 28vw, 16rem"
+              loading="eager"
+              fetchpriority="high"
+              class="figure-img"
+            />
+          ) : (
+            <svg class="figure-img" viewBox="0 0 400 480" role="img" aria-label="Photo coming soon">
+              <defs>
+                <linearGradient id="sil" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="480">
+                  <stop offset="0" class="sil-a" /><stop offset="1" class="sil-b" />
+                </linearGradient>
+              </defs>
+              <g fill="url(#sil)">
+                <path d="M200 40c-41 0-68 31-68 77 0 34 13 66 33 86v34c0 15-8 24-24 30l-62 24c-36 14-52 42-57 84l-13 105h382l-13-105c-5-42-21-70-57-84l-62-24c-16-6-24-15-24-30v-34c20-20 33-52 33-86 0-46-28-77-69-77z" />
+              </g>
+            </svg>
+          )}
+        </div>
       </div>
-    </div>
 
-    <div class="md:order-1">
-      <h1 data-hero-item class="text-[2rem] font-semibold leading-tight tracking-tight md:text-[2.5rem]">
-        {profile.name}
-      </h1>
-      <p data-hero-item class="mt-1.5 text-[0.9375rem] text-muted md:text-base">{profile.position}</p>
+      <div class="py-10 md:order-1 md:self-center md:py-20">
+        <h1 data-hero-name class="display">{profile.name}</h1>
+        <p data-hero-item class="mt-5 text-muted">{profile.position}</p>
+        <div data-hero-item class="mt-5 max-w-[34rem]">
+          <p class="text-lg leading-relaxed">{lead}</p>
+          <div id="bio-more" data-more class="more">
+            <div class="space-y-4 pt-4 leading-relaxed text-muted">
+              {more.map((p) => <p>{p}</p>)}
+            </div>
+          </div>
+          <button type="button" data-more-toggle="bio-more" aria-controls="bio-more" aria-expanded="false" class="more-btn">
+            <span data-more-label>Read more</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        </div>
 
-      <div data-hero-item class="mt-5 space-y-3 leading-relaxed">
-        {profile.bio.map((p) => <p>{p}</p>)}
+        <div data-hero-item class="mt-8 flex flex-wrap items-center gap-3">
+          <a href={`mailto:${profile.email}`} class="btn btn-solid" data-magnet><Icon name="mail" />Email me</a>
+          <a href={asset(profile.cvFile)} download class="btn" data-magnet><Icon name="download" />Download CV</a>
+          <nav aria-label="Profiles" class="sm:ml-2">
+            <ul class="flex items-center gap-2">
+              {links.map((l) => (
+                <li>
+                  <a href={l.href} target="_blank" rel="noopener" class="logo-btn" aria-label={l.label} title={l.label} data-magnet>
+                    <Icon name={l.icon} size={19} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </div>
-
-      <p
-        data-hero-item
-        class="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium"
-      >
-        <span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>
-        {profile.status}
-      </p>
-
-      <nav data-hero-item aria-label="Profiles" class="mt-5">
-        <ul class="flex flex-wrap items-center gap-y-1 text-[0.9375rem]">
-          {links.map((l, i) => (
-            <li class="flex items-center">
-              {i > 0 && <span class="px-2 text-faint" aria-hidden="true">/</span>}
-              <a
-                href={l.href}
-                class="a-link inline-flex min-h-11 items-center md:min-h-0"
-                {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}
-                {...(l.download ? { download: '' } : {})}
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </div>
   </div>
 </header>
 
 <style>
-  .portrait-placeholder {
-    background:
-      radial-gradient(circle at 30% 20%, var(--accent-soft), transparent 60%),
-      repeating-linear-gradient(135deg, var(--surface-2) 0 1px, transparent 1px 10px),
-      var(--surface);
+  .portrait {
+    position: relative;
+    align-self: end;
+    justify-self: center;
+    width: min(22rem, 92%);
+    margin-top: 2rem;
+    /* Open at the top, cut on the line at the bottom. */
+    clip-path: inset(-4rem -50vw 0 -50vw);
+  }
+  /* Phones: the line the portrait stands on. On wide screens the grid draws it. */
+  .portrait::after {
+    content: '';
+    position: absolute;
+    left: -50vw;
+    right: -50vw;
+    bottom: 0;
+    height: 1px;
+    background: var(--line);
+  }
+  @media (min-width: 768px) {
+    .portrait::after {
+      display: none;
+    }
+    .portrait {
+      width: 100%;
+      margin-top: 3rem;
+    }
+  }
+  .figure {
+    position: relative;
+    width: 72%;
+    margin-inline: auto;
+  }
+  .figure-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sil-a {
+    stop-color: color-mix(in srgb, var(--text) 22%, var(--bg));
+  }
+  .sil-b {
+    stop-color: color-mix(in srgb, var(--text) 9%, var(--bg));
+  }
+
+  .blob-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 20%;
+    aspect-ratio: 1;
+  }
+  .blob,
+  .blob-ring {
+    position: absolute;
+    inset: 0;
+    /* Uneven corners: turning this slowly is what makes the edge look soft and alive. */
+    border-radius: 58% 42% 55% 45% / 46% 57% 43% 54%;
+  }
+  .blob {
+    background: linear-gradient(150deg, var(--blob-a), var(--blob-b));
+  }
+  .blob-ring {
+    inset: -3.5%;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 45% 55% 42% 58% / 56% 44% 56% 44%;
+  }
+
+  .display {
+    font-size: clamp(2.75rem, 1.5rem + 5.2vw, 4.75rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  /* Without JS the extra text simply shows and the button stays hidden. */
+  .more-btn {
+    display: none;
+  }
+  :global(.js) .more-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .more-btn svg {
+    transition: transform 0.5s var(--spring);
+  }
+  .more-btn[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  :global(.js) .more:not([data-open]) {
+    display: none;
+  }
+  .more {
+    overflow: hidden;
+  }
+
+  .logo-btn {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    color: var(--muted);
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+  @media (hover: hover) {
+    .logo-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
   }
 </style>

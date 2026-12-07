@@ -1,20 +1,48 @@
 ---
 import Section from './Section.astro';
-import { research, focusAreas } from '../data/cv';
+import Icon from './Icon.astro';
+import { focusAreas } from '../data/cv';
 ---
 
-<Section id="research" title="Research">
-  <p data-reveal class="text-sm font-semibold">Interests</p>
-  <ul data-reveal-group class="mt-2 grid gap-x-8 gap-y-1.5 leading-relaxed sm:grid-cols-2">
+<Section id="research" title="Research Interests">
+  <ul data-reveal-group class="grid gap-3 sm:grid-cols-2">
     {focusAreas.map((area) => (
-      <li data-reveal-item class="relative pl-4 before:absolute before:left-0 before:top-[0.7em] before:size-1.5 before:rounded-full before:bg-accent">
-        {area}
+      <li data-reveal-item>
+        <div data-jelly class="interest">
+          <span class="interest-icon"><Icon name={area.icon} size={20} /></span>
+          <span class="font-semibold leading-snug">{area.title}</span>
+        </div>
       </li>
     ))}
   </ul>
-
-  <p data-reveal class="mt-6 text-sm font-semibold">Background</p>
-  <div data-reveal class="mt-2 space-y-3 text-[0.9375rem] leading-relaxed text-muted">
-    {research.statement.map((p) => <p>{p}</p>)}
-  </div>
 </Section>
+
+<style>
+  .interest {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    height: 100%;
+    min-height: 4.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    transition: border-color 0.2s ease;
+  }
+  .interest-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  @media (hover: hover) {
+    .interest:hover {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    }
+  }
+</style>

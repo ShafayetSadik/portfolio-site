@@ -8,8 +8,8 @@ const bands = ielts.bands.map((b) => `${b.skill[0]} ${b.score.toFixed(1)}`).join
 <Section id="education" title="Education">
   <div data-reveal>
     <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-      <h3 class="font-semibold">{education.school}</h3>
-      <p class="shrink-0 font-mono text-xs text-faint">{education.date}</p>
+      <h3 class="text-lg font-semibold tracking-[-0.015em]">{education.school}</h3>
+      <p class="shrink-0 text-sm tabular-nums text-faint">{education.date}</p>
     </div>
     <p class="mt-1 text-[0.9375rem] text-muted">
       {education.degree} · CGPA <span class="font-semibold text-ink">{education.cgpa}</span>

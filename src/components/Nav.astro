@@ -1,0 +1,67 @@
+---
+import Icon from './Icon.astro';
+import { sections } from '../data/cv';
+---
+
+<!-- Sticky top bar: one link per section. On narrow screens the row scrolls sideways. -->
+<div id="topbar" class="sticky top-0 z-50 border-b border-line bg-bg/80 backdrop-blur-md">
+  <div class="container-page flex h-14 items-center gap-2">
+    <nav data-nav aria-label="Sections" class="no-scrollbar nav-strip min-w-0 flex-1 overflow-x-auto">
+      <ul class="relative flex h-14 w-max items-stretch gap-5 md:gap-[1.1rem] lg:gap-5">
+        {sections.map((s) => (
+          <li class="flex">
+            <a href={`#${s.id}`} data-nav-link class="nav-link flex items-center text-sm">{s.label}</a>
+          </li>
+        ))}
+        <li data-nav-line aria-hidden="true" class="nav-line"></li>
+      </ul>
+    </nav>
+    <button type="button" data-theme-toggle class="nav-toggle -mr-2.5 grid size-11 shrink-0 place-items-center" aria-label="Toggle color theme">
+      <Icon name="sun" class="hidden dark:block" />
+      <Icon name="moon" class="block dark:hidden" />
+    </button>
+  </div>
+</div>
+
+<style>
+  /* Fade the edges that have more links hidden behind them (set in ui.ts). */
+  .nav-strip {
+    --l: 0px;
+    --r: 0px;
+    mask-image: linear-gradient(to right, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent);
+  }
+  .nav-strip[data-more-left] {
+    --l: 2rem;
+  }
+  .nav-strip[data-more-right] {
+    --r: 2rem;
+  }
+  .nav-link,
+  .nav-toggle {
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+  .nav-link:focus-visible {
+    outline-offset: -3px;
+  }
+  .nav-link[aria-current] {
+    color: var(--text);
+  }
+  @media (hover: hover) {
+    .nav-link:hover,
+    .nav-toggle:hover {
+      color: var(--text);
+    }
+  }
+  /* One line that slides under the current section's link. */
+  .nav-line {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+</style>

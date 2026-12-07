@@ -8,17 +8,17 @@ const VISIBLE_ON_PHONE = 4;
 const { thesis } = education;
 ---
 
-<Section id="experience" title="Research & Experience">
-  <ol class="space-y-9">
+<Section id="experience" title="Experience">
+  <ol class="space-y-12">
     <li data-reveal>
       <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-        <h3 class="font-semibold">
+        <h3 class="text-lg font-semibold tracking-[-0.015em]">
           Undergraduate Thesis <span class="font-normal text-muted">· {education.school}</span>
         </h3>
-        <p class="shrink-0 font-mono text-xs text-faint">B.Sc. in EEE</p>
+        <p class="shrink-0 text-sm tabular-nums text-faint">B.Sc. in EEE</p>
       </div>
       <p class="mt-1.5 leading-snug">
-        <a href={thesis.url} target="_blank" rel="noopener" class="a-link italic">{thesis.title}</a>
+        <a href={thesis.url} target="_blank" rel="noopener" class="title-link italic">{thesis.title}</a>
       </p>
       <p class="mt-1.5 text-[0.9375rem] text-muted">
         Supervisor:{' '}<span class="text-ink">{thesis.supervisor}</span>, {thesis.supervisorTitle}
@@ -29,10 +29,10 @@ const { thesis } = education;
     {experience.map((job, i) => (
       <li data-reveal>
         <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-          <h3 class="font-semibold">
+          <h3 class="text-lg font-semibold tracking-[-0.015em]">
             {job.role} <span class="font-normal text-muted">· {job.company}</span>
           </h3>
-          <p class="shrink-0 font-mono text-xs text-faint">{job.period}</p>
+          <p class="shrink-0 text-sm tabular-nums text-faint">{job.period}</p>
         </div>
 
         <ul

@@ -6,17 +6,21 @@
 
 /* Design tokens. Light is the default; dark overrides below. */
 :root {
-  --bg: #fafaf9;
+  --bg: #fafafa;
   --surface: #ffffff;
   --surface-2: #f4f4f3;
   --text: #17181a;
   --muted: #55585e;
   --faint: #6b6e74;
   --line: #e6e6e3;
-  --accent: #1a5fb4;
-  --accent-soft: #1a5fb414;
+  --accent: #1f57e0;
+  --accent-soft: #1f57e012;
+  --blob-a: #cfdcff;
+  --blob-b: #e9eefb;
   --accent-ink: #ffffff;
-  --grid: #17181a0a;
+  /* Spring curves for CSS transitions. */
+  --spring: linear(0, 0.22 8%, 0.66 18%, 1.02 30%, 1.11 38%, 1.1 45%, 1.01 62%, 0.985 72%, 1);
+  --spring-soft: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
@@ -28,10 +32,11 @@
   --muted: #a3a6ab;
   --faint: #868a90;
   --line: #24272a;
-  --accent: #7fb2ff;
-  --accent-soft: #7fb2ff1a;
+  --accent: #8fb0ff;
+  --accent-soft: #8fb0ff1a;
+  --blob-a: #24376b;
+  --blob-b: #151b2c;
   --accent-ink: #0b1a33;
-  --grid: #ffffff08;
   color-scheme: dark;
 }
 
@@ -53,14 +58,10 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 1.5rem;
+    /* Keep headings clear of the sticky top bar (3.5rem); sections add their own top padding. */
+    scroll-padding-top: 3.5rem;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-  }
-  @media (min-width: 768px) {
-    html {
-      scroll-padding-top: 2rem;
-    }
   }
 
   body {
@@ -94,7 +95,7 @@
 @layer components {
   .container-page {
     width: 100%;
-    max-width: 52rem;
+    max-width: 68rem;
     margin-inline: auto;
     padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
   }
@@ -105,29 +106,50 @@
   }
 
   .label {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--faint);
   }
 
-  .icon-btn {
-    display: inline-grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 999px;
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding-inline: 1.25rem;
     border: 1px solid var(--line);
-    color: var(--muted);
+    border-radius: 999px;
     background: var(--surface);
-    transition: color 0.2s ease, border-color 0.2s ease;
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
   }
-  .icon-btn:active {
-    transform: scale(0.94);
+  .btn-solid {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
   }
 
-  /* Classic academic links: colored, underline on hover/focus. */
+  /* Plain links with a small arrow that springs out on hover. */
+  .quiet-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+  .quiet-link svg {
+    transition: transform 0.45s var(--spring);
+  }
+
+  /* Titles: text color, accent on hover. */
+  .title-link {
+    color: var(--text);
+    transition: color 0.2s ease;
+  }
+
+  /* Text links: colored, underline on hover/focus. */
   .a-link {
     color: var(--accent);
     text-decoration-line: underline;
@@ -146,15 +168,11 @@
     place-items: center;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 0.5rem;
-    background:
-      repeating-linear-gradient(135deg, var(--surface-2) 0 1px, transparent 1px 10px),
-      var(--surface);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    color: var(--muted);
+    border-radius: 0.75rem;
+    background: linear-gradient(150deg, var(--blob-a), var(--blob-b));
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text);
     text-align: center;
     line-height: 1.3;
     padding: 0.25rem;
@@ -162,12 +180,20 @@
 
   /* Hover styles only for devices that really hover, so taps on phones don't leave them stuck. */
   @media (hover: hover) {
+    .btn:hover {
+      border-color: var(--text);
+    }
+    .quiet-link:hover {
+      color: var(--text);
+    }
+    .quiet-link:hover svg {
+      transform: translate(2px, -2px);
+    }
+    .title-link:hover {
+      color: var(--accent);
+    }
     .a-link:hover {
       text-decoration-color: currentColor;
-    }
-    .icon-btn:hover {
-      color: var(--text);
-      border-color: var(--text);
     }
   }
 }

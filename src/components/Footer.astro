@@ -7,23 +7,35 @@ const built = new Date();
 const updated = built.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
 ---
 
-<footer id="contact" class="container-page safe-bottom mt-16 pb-10 md:mt-20">
-  <div data-reveal class="border-t border-line pt-6">
-    <p class="text-[0.9375rem]">
-      <span class="font-semibold">Contact:</span>{' '}
-      <a href={`mailto:${profile.email}`} class="a-link">{profile.email}</a>
+<footer id="contact" class="container-page safe-bottom">
+  <div data-rule class="h-px origin-left bg-line"></div>
+  <div class="pt-14 md:pt-24">
+    <h2 data-reveal class="text-2xl font-semibold tracking-[-0.025em]">Contact</h2>
+    <p data-reveal class="mt-4">
+      <a href={`mailto:${profile.email}`} class="big-mail">{profile.email.split('@')[0]}<wbr />@{profile.email.split('@')[1]}</a>
     </p>
-    <p class="mt-1 text-[0.9375rem] text-muted">
-      <a href={asset(profile.cvFile)} class="a-link" download>Download CV (PDF)</a>
-      <span class="px-1.5 text-faint" aria-hidden="true">·</span>References available on request.
-    </p>
-
-    <div class="mt-6 flex items-center justify-between gap-4 text-xs text-faint">
-      <p>© {built.getFullYear()} {profile.name} · Last updated {updated}</p>
-      <button type="button" data-theme-toggle class="icon-btn size-11 md:size-9" aria-label="Toggle color theme">
-        <Icon name="sun" size={16} class="hidden dark:block" />
-        <Icon name="moon" size={16} class="block dark:hidden" />
-      </button>
+    <div data-reveal class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-[0.9375rem] text-muted">
+      <a href={asset(profile.cvFile)} class="btn" download data-magnet><Icon name="download" />Download CV</a>
+      <span>References available on request.</span>
     </div>
+    <p class="mt-16 border-t border-line pt-6 text-xs text-faint md:mt-24">© {built.getFullYear()} {profile.name} · Last updated {updated}</p>
   </div>
 </footer>
+
+<style>
+  .big-mail {
+    font-size: clamp(1.625rem, 0.9rem + 3.6vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.5s var(--spring-soft), color 0.2s ease;
+  }
+  @media (hover: hover) {
+    .big-mail:hover {
+      color: var(--accent);
+      background-size: 100% 2px;
+    }
+  }
+</style>

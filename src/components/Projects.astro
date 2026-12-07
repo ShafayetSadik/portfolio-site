@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Section from './Section.astro';
+import Icon from './Icon.astro';
 import { projects, profile } from '../data/cv';
 
 // Project images are optional: drop files into src/assets/projects/ and set `image` in cv.ts.
@@ -16,35 +17,59 @@ const featured = await Promise.all(
 const others = projects.filter((p) => !p.featured);
 ---
 
-<Section id="projects" title="Selected Projects" link={{ href: profile.github, label: 'GitHub' }}>
-  <ol data-reveal-group class="space-y-5">
+<Section id="projects" title="Projects" link={{ href: profile.github, label: 'GitHub' }}>
+  <ol data-reveal-group class="grid gap-4 md:grid-cols-3">
     {featured.map((p) => (
-      <li
-        data-reveal-item
-        class:list={['grid gap-4 md:gap-6', p.figure && 'grid-cols-[4.5rem_1fr] md:grid-cols-[8.5rem_1fr]']}
-      >
-        {p.figure && (
-          <div class="thumb !p-0">
-            <Image src={p.figure} alt="" widths={[144, 272]} sizes="(min-width: 768px) 8.5rem, 4.5rem" class="size-full object-cover" />
-          </div>
-        )}
-        <div class="min-w-0">
-          <h3 class="font-semibold leading-snug">
-            <a href={p.url} target="_blank" rel="noopener" class="a-link">{p.title}</a>
-          </h3>
-          <p class="mt-1 text-[0.9375rem] leading-relaxed text-muted">{p.description}</p>
-          <p class="mt-1 font-mono text-xs text-faint">{p.tags.join(' · ')}</p>
-        </div>
+      <li data-reveal-item>
+        <a href={p.url} target="_blank" rel="noopener" data-jelly class="card">
+          {p.figure && <Image src={p.figure} alt="" widths={[320, 640]} sizes="(min-width: 768px) 15rem, 90vw" class="aspect-[4/3] w-full object-cover" />}
+          <span class="flex flex-1 flex-col p-5">
+            <span class="flex items-start justify-between gap-3">
+              <h3 class="text-lg font-semibold leading-snug tracking-[-0.015em]">{p.title}</h3>
+              <Icon name="arrow-up-right" size={16} class="mt-1 shrink-0 text-faint" />
+            </span>
+            <span class="mt-2 block text-[0.9375rem] leading-relaxed text-muted">{p.description}</span>
+            <span class="mt-auto block pt-5 text-[0.8125rem] text-faint">{p.tags.join(', ')}</span>
+          </span>
+        </a>
       </li>
     ))}
   </ol>
 
-  <p data-reveal class="mt-6 text-[0.9375rem] leading-relaxed text-muted">
-    <span class="font-semibold text-ink">Other projects:</span>{' '}
-    {others.map((p, i) => (
-      <>
-        <a href={p.url} target="_blank" rel="noopener" class="a-link">{p.title}</a>{i < others.length - 1 ? ' · ' : '.'}
-      </>
+  <p data-reveal class="label mt-10">Other projects</p>
+  <ul data-reveal-group class="mt-2">
+    {others.map((p) => (
+      <li data-reveal-item class="border-b border-line">
+        <a href={p.url} target="_blank" rel="noopener" class="row-link flex min-h-12 items-center justify-between gap-4 py-2.5">
+          <span class="font-medium leading-snug">{p.title}</span>
+          <Icon name="arrow-up-right" size={15} class="shrink-0 text-faint" />
+        </a>
+      </li>
     ))}
-  </p>
+  </ul>
 </Section>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    transition: border-color 0.2s ease;
+  }
+  .row-link span {
+    transition: transform 0.45s var(--spring), color 0.2s ease;
+  }
+  @media (hover: hover) {
+    .card:hover {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    }
+    .row-link:hover span {
+      transform: translateX(6px);
+      color: var(--accent);
+    }
+  }
+</style>

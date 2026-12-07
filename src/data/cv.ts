@@ -7,7 +7,7 @@ export const profile = {
   initials: 'SS',
   role: 'Systems Engineer',
   company: 'ANTS Drone Hub',
-  position: 'B.Sc. in EEE, IUT (2025) · Systems Engineer, ANTS Drone Hub',
+  position: 'Systems Engineer — UAV & Embedded Systems, Robotics and IoT',
   status: 'Seeking PhD positions starting Fall 2027.',
   bio: [
     'I am an Electrical and Electronic Engineering graduate from the Islamic University of Technology (IUT) and a Systems Engineer at ANTS Drone Hub, where I build autonomous drone systems, from custom path planners and Gazebo simulation to UAV photogrammetry and digital twin viewers.',
@@ -28,11 +28,24 @@ export const profile = {
   // Paste the full ORCID URL here, e.g. 'https://orcid.org/0000-0000-0000-0000'.
   orcid: null as string | null,
   cvFile: 'Shafayet_Sadik_Sowad_CV.pdf',
-  // Drop a photo into src/assets/ and point this at it, e.g. 'headshot.jpg'.
-  photo: null as string | null,
+  // Cut-out photo (transparent background) in src/assets/. The original is in images/ (not committed).
+  photo: 'portrait.png' as string | null,
 };
 
-// Research section: a short statement plus the interests list from the CV.
+// Links in the top bar, in page order. Each id must match a section on the page.
+export const sections = [
+  { id: 'top', label: 'About' },
+  { id: 'research', label: 'Research' },
+  { id: 'publications', label: 'Publications' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'education', label: 'Education' },
+  { id: 'honors', label: 'Honors' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
+];
+
+// Background paragraphs, shown under Read more in the intro.
 export const research = {
   statement: [
     'At ANTS Drone Hub I work across that pipeline: facade viewpoint generation and a custom path planner for drones, Gazebo simulation, aerial thermography with ML pipelines, and converting UAV photogrammetry into OGC 3D Tiles for a web-based digital twin viewer.',
@@ -40,13 +53,14 @@ export const research = {
   ],
 };
 
+// Research interests from the CV, each with an icon name from src/components/Icon.astro.
 export const focusAreas = [
-  'Autonomous UAV Inspection',
-  'Path Planning',
-  'UAV Photogrammetry & 3D Reconstruction',
-  'Machine Learning for Aerial Perception',
-  'Digital Twins',
-];
+  { title: 'Autonomous UAV Inspection', icon: 'drone' },
+  { title: 'Path Planning', icon: 'route' },
+  { title: 'UAV Photogrammetry & 3D Reconstruction', icon: 'cube' },
+  { title: 'Machine Learning for Aerial Perception', icon: 'scan-eye' },
+  { title: 'Digital Twins', icon: 'layers' },
+] as const;
 
 export type Job = {
   company: string;

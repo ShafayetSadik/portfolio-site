@@ -1,6 +1,6 @@
 # Shafayet Sadik Sowad: Academic Website
 
-A one-page academic website for PhD applications (Fall 2027), laid out like a classic academic template. It's built with **Astro**, **Tailwind CSS v4** and **anime.js v4**. The site is fully static, ships about 16 KB of gzipped JavaScript and scores 100 on Lighthouse.
+A one-page academic website for PhD applications (Fall 2027). It has a sticky top bar that links to every section, a cut-out portrait at the top, and springy animations made with anime.js. It's built with **Astro**, **Tailwind CSS v4** and **anime.js v4**, and the site is fully static.
 
 Live at **https://shafayetsadik.github.io/portfolio-site/**
 
@@ -11,22 +11,24 @@ To make words bold, wrap them in `**double asterisks**`. They render as bold on 
 
 | To change… | Edit |
 |---|---|
-| Name, position line, bio, PhD status line, email, links | `profile` |
+| Name, the line under the name (`position`), bio, email, links | `profile` |
 | Google Scholar / ORCID links (a link stays hidden while its value is `null`) | `profile.scholar`, `profile.orcid` |
-| The Research section (interests list + background paragraphs) | `focusAreas`, `research` |
+| Research Interests cards (title + icon name from `Icon.astro`) | `focusAreas` |
+| Text behind "Read more" at the top (built from `profile.bio` and `research`) | `src/components/Intro.astro` |
+| Links in the top bar | `sections` (each `id` must match a section on the page) |
 | Papers and the dataset | `journalPapers`, `conferencePapers`, `underReview`, `dataset` |
 | Thesis and supervisor | `education.thesis` |
 | Jobs | `experience` |
-| Projects (`featured: true` gets a full row; the rest go in the "Other projects" line) | `projects` |
+| Projects (`featured: true` gets a card; the rest go in the "Other projects" list) | `projects` |
 | Skills, IELTS, leadership, awards | the matching export |
 
-**Paper links:** each paper can have `pdf`, `code` and `dataset` URLs. Each one shows up as a `[PDF]`, `[Code]` or `[Dataset]` link under the paper.
+**Paper links:** each paper can have `pdf`, `code` and `dataset` URLs. Each one shows up as a PDF, Code or Dataset link under the paper.
 
 The **Download CV** button serves `public/Shafayet_Sadik_Sowad_CV.pdf`. To update the CV, replace that file and keep the same name.
 
 ## Adding images
 
-- **Headshot:** put the photo at `src/assets/headshot.jpg`, then set `photo: 'headshot.jpg'` in `profile`.
+- **Portrait:** a photo with the background removed (transparent PNG), cut from the waist up, at `src/assets/portrait.png` (set by `photo` in `profile`). Its flat bottom edge sits on the line under the intro. Original photos go in `images/`, which is not committed.
 - **Paper figures:** put each figure in `src/assets/papers/`, for example `src/assets/papers/dib-2026.png`. Then add `image: 'dib-2026.png'` to that paper. Until a paper has a figure, its thumbnail shows the venue name instead.
 - **Project photos:** put each photo in `src/assets/projects/`, for example `src/assets/projects/mars-rover.jpg`. Then add `image: 'mars-rover.jpg'` to that project in `projects`.
 
@@ -62,9 +64,9 @@ If the repo is ever renamed to `shafayetsadik.github.io`, change `base` in `astr
 ```
 src/
   data/cv.ts           all content
-  components/          one component per section (Intro, Research, Publications, …)
+  components/          Nav (top bar) and one component per section (Intro, Research, Publications, …)
   layouts/Base.astro   <head>, SEO and theme setup
-  scripts/ui.ts        theme toggle, "Show all" on phones, back-to-top
-  scripts/motion.ts    subtle fade-ins with anime.js WAAPI (skipped when reduced motion is on)
+  scripts/ui.ts        theme toggle, top-bar highlight, "Read more", "Show all" on phones, back-to-top
+  scripts/motion.ts    spring animations with anime.js WAAPI (skipped when reduced motion is on)
   styles/global.css    design tokens (light/dark) and shared styles
 ```
