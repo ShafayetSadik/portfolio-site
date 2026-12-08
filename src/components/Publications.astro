@@ -1,23 +1,12 @@
 ---
-import { Image } from 'astro:assets';
 import Section from './Section.astro';
 import { journalPapers, conferencePapers, underReview, dataset, profile, type Publication } from '../data/cv';
 import { rich } from '../lib/rich';
 
-// Optional paper figures: put files in src/assets/papers/ and set `image` in cv.ts.
-const images = import.meta.glob<{ default: ImageMetadata }>('../assets/papers/*.{jpg,jpeg,png,webp,avif}');
-async function figure(p: Publication) {
-  const key = p.image ? `../assets/papers/${p.image}` : null;
-  return key && images[key] ? (await images[key]()).default : null;
-}
-
-const groups = await Promise.all(
-  [
-    { label: 'Journal', items: journalPapers },
-    { label: 'Conference', items: conferencePapers },
-    { label: 'Under review', items: underReview },
-  ].map(async (g) => ({ ...g, items: await Promise.all(g.items.map(async (p) => ({ ...p, figure: await figure(p) }))) })),
-);
+const columns = [
+  { id: 'journal-papers', label: 'Journal', papers: [...journalPapers, ...underReview] },
+  { id: 'conference-papers', label: 'Conference', papers: conferencePapers },
+];
 
 const linksFor = (p: Publication) =>
   [
@@ -33,61 +22,48 @@ const linksFor = (p: Publication) =>
   title="Publications"
   link={profile.scholar ? { href: profile.scholar, label: 'Google Scholar' } : undefined}
 >
-  <div class="space-y-10">
-    {groups.map((g) => (
-      <div>
-        <p data-reveal class="label">{g.label}</p>
-        <ol data-reveal-group class="mt-3 space-y-7">
-          {g.items.map((p) => (
-            <li data-reveal-item class="grid grid-cols-[4.5rem_1fr] gap-4 md:grid-cols-[8rem_1fr] md:gap-6">
-              <div data-jelly class="thumb" aria-hidden={p.figure ? undefined : 'true'}>
-                {p.figure ? (
-                  <Image src={p.figure} alt="" widths={[144, 272]} sizes="(min-width: 768px) 8.5rem, 4.5rem" class="size-full object-cover" />
-                ) : (
-                  <span>{p.short}<br /><span class="font-normal text-muted">{p.year}</span></span>
-                )}
-              </div>
-              <div class="min-w-0">
-                <h3 class="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em]">
+  <div class="grid gap-x-8 gap-y-8 md:grid-cols-2">
+    {columns.map(({ id, label, papers }) => (
+      <section aria-labelledby={id}>
+        <h3 id={id} data-reveal class="mb-4 font-semibold text-ink">{label}</h3>
+        <ul data-reveal-group class="space-y-6">
+          {papers.map((p) => {
+            const links = linksFor(p);
+            return (
+              <li data-reveal-item>
+                <h4 class="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em]">
                   {p.doi ? (
                     <a href={`https://doi.org/${p.doi}`} target="_blank" rel="noopener" class="title-link">{p.title}</a>
                   ) : (
                     p.title
                   )}
-                </h3>
+                </h4>
                 <p class="mt-1 text-[0.9375rem] leading-snug text-muted"><Fragment set:html={rich(p.authors)} /></p>
                 <p class="mt-1 text-[0.9375rem] leading-snug text-muted">
                   <em>{p.venue}</em>{p.details && <>, {p.details}</>}{p.status ? '' : `, ${p.year}`}
                 </p>
-                <p class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                  {p.status && (
-                    <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-[0.8125rem] text-accent">{p.status}</span>
-                  )}
-                  {linksFor(p).map((l) => (
-                    <a href={l.href} target="_blank" rel="noopener" class="a-link">{l.label}</a>
-                  ))}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
+                {(p.status || links.length > 0) && (
+                  <p class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                    {p.status && <span class="text-muted">{p.status}</span>}
+                    {links.map((l) => <a href={l.href} target="_blank" rel="noopener" class="a-link">{l.label}</a>)}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     ))}
-
-    <div>
-      <p data-reveal class="label">Dataset</p>
-      <div data-reveal class="mt-3 grid grid-cols-[4.5rem_1fr] gap-4 md:grid-cols-[8rem_1fr] md:gap-6">
-        <div data-jelly class="thumb" aria-hidden="true"><span>Data</span></div>
-        <div class="min-w-0">
-          <h3 class="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em]">
-            <a href={dataset.url} target="_blank" rel="noopener" class="title-link">{dataset.title}</a>
-          </h3>
-          <p class="mt-1 text-[0.9375rem] leading-relaxed text-muted">{dataset.description}</p>
-          <p class="mt-1.5 text-sm">
-            <a href={dataset.url} target="_blank" rel="noopener" class="a-link">{dataset.host}</a>
-          </p>
-        </div>
-      </div>
-    </div>
   </div>
+
+  <section aria-labelledby="publications-dataset" data-reveal class="mt-9 max-w-2xl">
+    <h3 id="publications-dataset" class="mb-4 font-semibold text-ink">Dataset</h3>
+    <h4 class="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em]">
+      <a href={dataset.url} target="_blank" rel="noopener" class="title-link">{dataset.title}</a>
+    </h4>
+    <p class="mt-1 text-[0.9375rem] leading-snug text-muted">{dataset.description}</p>
+    <p class="mt-1.5 text-sm">
+      <a href={dataset.url} target="_blank" rel="noopener" class="a-link">{dataset.host}</a>
+    </p>
+  </section>
 </Section>

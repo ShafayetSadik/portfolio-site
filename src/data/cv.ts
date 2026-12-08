@@ -1,16 +1,23 @@
 // Single source of content for the site.
-// Everything here is taken from the academic CV (latexcode.txt / shafayetsadik_CV_Academic.pdf).
+// Content comes from the academic CV and subsequent updates.
 // Inline **double asterisks** mark bold text and are rendered by `rich()` in src/lib/rich.ts.
+
+const currentJob = {
+  company: 'ANTS Aerial Systems',
+  role: 'Systems Engineer',
+};
+const currentLevel = 'L2';
+const currentTitle = `${currentJob.role} (${currentLevel})`;
 
 export const profile = {
   name: 'Shafayet Sadik Sowad',
   initials: 'SS',
-  role: 'Systems Engineer',
-  company: 'ANTS Drone Hub',
-  position: 'Systems Engineer — UAV & Embedded Systems, Robotics and IoT',
+  ...currentJob,
+  role: currentTitle,
+  position: `${currentTitle} — UAV & Embedded Systems, Robotics and IoT`,
   status: 'Seeking PhD positions starting Fall 2027.',
   bio: [
-    'I am an Electrical and Electronic Engineering graduate from the Islamic University of Technology (IUT) and a Systems Engineer at ANTS Drone Hub, where I build autonomous drone systems, from custom path planners and Gazebo simulation to UAV photogrammetry and digital twin viewers.',
+    `I am an Electrical and Electronic Engineering graduate from the Islamic University of Technology (IUT) and a ${currentTitle} at ${currentJob.company}, where I build autonomous drone systems, from custom path planners and Gazebo simulation to UAV photogrammetry and digital twin viewers.`,
     'My research interests are autonomous UAV inspection, path planning, UAV photogrammetry and 3D reconstruction, and machine learning for aerial perception.',
     'As an undergraduate, I applied machine learning and reinforcement learning to LTE handover optimization using real-world drive-test data, which led to one journal paper, three IEEE conference papers and an open dataset.',
   ],
@@ -48,7 +55,7 @@ export const sections = [
 // Background paragraphs, shown under Read more in the intro.
 export const research = {
   statement: [
-    'At ANTS Drone Hub I work across that pipeline: facade viewpoint generation and a custom path planner for drones, Gazebo simulation, aerial thermography with ML pipelines, and converting UAV photogrammetry into OGC 3D Tiles for a web-based digital twin viewer.',
+    `My work at ${currentJob.company} includes facade viewpoint generation, a custom drone path planner, Gazebo simulation, aerial thermography with ML pipelines, and converting UAV photogrammetry into OGC 3D Tiles for a web-based digital twin viewer.`,
     'My undergraduate research gave me experience in collecting real-world data and applying machine learning and reinforcement learning (classifiers, Q-learning, DQN and contextual bandits) to decision problems in cellular networks.',
   ],
 };
@@ -62,49 +69,112 @@ export const focusAreas = [
   { title: 'Digital Twins', icon: 'layers' },
 ] as const;
 
-export type Job = {
+export type PortfolioImage = {
+  file: string;
+  alt: string;
+  caption?: string;
+};
+
+export type PortfolioEntry = {
+  slug: string;
+  title: string;
+  description: string;
+  images: PortfolioImage[];
+};
+
+type Work = PortfolioEntry & {
+  imageSource?: { url: string; label: string };
+};
+
+type Job = {
   company: string;
   role: string;
-  period: string;
-  current?: boolean;
-  points: string[];
+  timeline: { level?: string; period: string }[];
+  work: Work[];
 };
 
 export const experience: Job[] = [
   {
-    company: 'ANTS Drone Hub',
-    role: 'Systems Engineer',
-    period: 'Oct 2025 — Present',
-    current: true,
-    points: [
-      'Built a **drone-based window view simulation workflow** for real estate, with **facade viewpoint generation**, a **custom path planner** for drones, and a **Gazebo** simulator.',
-      'Developed software converting **UAV photogrammetry** into OGC 3D Tiles for a Three.js web-based **digital twin viewer**.',
-      'Worked on **aerial thermography**, capturing IR images with drones to identify hotspots on solar panels using **ML pipelines**.',
-      'Developed **swarm drone systems** with synchronized flight control and formation execution, including a **custom light show designer**.',
-      'Planned and led **agricultural drone spray operations** and field testing for precision mapping and autonomous flight missions.',
-      'Performed **agricultural drone mapping** over approximately 100 sq. km for survey and planning applications.',
-      'Designed circuit schematics and PCBs, including custom library development, filtering, redundancy, and signal integrity practices.',
+    ...currentJob,
+    timeline: [
+      { level: 'L1', period: 'Oct 2025 – Aug 2026' },
+      { level: currentLevel, period: 'Aug 2026 – Present' },
+    ],
+    work: [
+      {
+        slug: 'window-view-simulation',
+        title: 'Drone-Based Window View Simulation',
+        description: 'I built a drone workflow for previewing window views in real estate. It generates viewpoints along a building facade, plans a custom flight path between them, and runs the flight in Gazebo.',
+        images: [],
+      },
+      {
+        slug: 'photogrammetry-digital-twin',
+        title: 'UAV Photogrammetry and Digital Twins',
+        description: 'I developed software that converts drone-based photogrammetry into OGC 3D Tiles and makes the resulting site model viewable in a Three.js digital twin viewer.',
+        images: [],
+      },
+      {
+        slug: 'solar-aerial-thermography',
+        title: 'Aerial Thermography for Solar Panels',
+        description: 'I worked on drone-based infrared imaging for solar panel inspection. The workflow uses machine learning to analyze thermal images and identify hotspots for follow-up.',
+        images: [],
+      },
+      {
+        slug: 'swarm-drone-light-shows',
+        title: 'Swarm Drone Light Shows',
+        description: 'I developed synchronized flight control and formation execution for drone swarms, including a custom tool for designing aerial light show choreography.',
+        images: [],
+      },
+      {
+        slug: 'agricultural-drone-spraying',
+        title: 'Agricultural Drone Spraying',
+        description: 'I planned and led agricultural drone spraying operations and field tests, including autonomous flight missions and precision mapping used to prepare for field operations.',
+        images: [],
+      },
+      {
+        slug: 'agricultural-drone-mapping',
+        title: 'Agricultural Drone Mapping',
+        description: 'I carried out drone mapping across approximately 100 km² of agricultural land, collecting aerial survey data for mapping and planning.',
+        images: [],
+      },
+      {
+        slug: 'ants-circuit-and-pcb-design',
+        title: 'Circuit and PCB Design',
+        description: 'I designed circuit schematics and PCBs, developed custom component libraries, and applied filtering, redundancy, and signal integrity practices.',
+        images: [],
+      },
     ],
   },
   {
     company: 'Cybernetics Hi-Tech Solutions (Pvt.) Ltd.',
     role: 'R&D Engineer Intern',
-    period: 'Jun 2024 — Oct 2025',
-    points: [
-      '**Selected motors and rotary actuators** based on mechanical and electrical requirements, including speed, torque, gearbox selection, and **datasheet analysis**.',
-      'Worked on **drone communication systems**, studying **SBUS, UART, USB, and MAVLink**-based data transfer.',
-      'Contributed to **circuit design and schematic** development.',
+    timeline: [{ period: 'Jun 2024 – Oct 2025' }],
+    work: [
+      {
+        slug: 'motor-and-actuator-selection',
+        title: 'Motor and Rotary Actuator Selection',
+        description: 'I evaluated motors and rotary actuators against mechanical and electrical requirements. I used datasheets to compare speed and torque and select suitable gearboxes.',
+        images: [],
+      },
+      {
+        slug: 'drone-communication-systems',
+        title: 'Drone Communication Systems',
+        description: 'I supported R&D on drone communication systems and studied how SBUS, UART, USB, and MAVLink are used for control and data transfer.',
+        images: [],
+      },
+      {
+        slug: 'cybernetics-circuit-design',
+        title: 'Circuit and Schematic Development',
+        description: 'I contributed to circuit design and electrical schematic development as part of the R&D engineering team.',
+        images: [],
+      },
     ],
   },
 ];
 
-export type Project = {
-  title: string;
-  description: string;
+type Project = PortfolioEntry & {
   tags: string[];
   url: string;
-  // Optional image file name in src/assets/projects/ (added later).
-  image?: string;
   // Featured projects get a full row; the rest go in the "Other projects" line.
   featured?: boolean;
 };
@@ -113,63 +183,103 @@ const repo = 'https://github.com/ShafayetSadik/Projects/tree/main/';
 
 export const projects: Project[] = [
   {
+    slug: 'mars-rover',
     title: 'Mars Rover',
     featured: true,
     description:
-      'Developed electrical systems and custom PCBs, integrating autonomous navigation and communication systems.',
+      'I designed custom PCBs and integrated the electrical and communications systems for Project Altair’s Mars rover. I also helped the software team develop its ROS 2 autonomous navigation stack.',
     tags: ['PCB Design', 'Autonomy', 'Comms'],
     url: repo + 'Mars%20Rover',
+    images: [
+      { file: 'mars-rover.webp', alt: 'Project Altair’s Mars rover prototype', caption: 'The Project Altair rover.' },
+      { file: 'mars-rover-pcb.webp', alt: 'Printed circuit board developed for the rover', caption: 'One of the rover’s custom boards.' },
+    ],
   },
   {
+    slug: 'autonomous-slam-drone',
     title: 'Autonomous SLAM Drone',
     featured: true,
     description:
-      'Built around a Pixhawk, Raspberry Pi, Intel RealSense D435 and an optical flow sensor.',
+      'A quadcopter that uses RGB-D SLAM for 3D mapping. It combines a Pixhawk flight controller, a Raspberry Pi running ROS 2, an Intel RealSense D435, and an optical flow sensor.',
     tags: ['SLAM', 'Pixhawk', 'RealSense'],
     url: repo + 'Autonomous%20SLAM%20Drone',
+    images: [
+      { file: 'slam-drone.webp', alt: 'Autonomous SLAM drone and its onboard hardware', caption: 'The instrumented quadcopter.' },
+      { file: 'slam-drone-prototype.webp', alt: 'The SLAM drone flying at night' },
+    ],
   },
   {
+    slug: 'underwater-rov',
     title: 'Underwater ROV Design',
     featured: true,
     description:
-      'Designed and integrated sensor, power, and communication systems, supporting reliable control and data transmission.',
+      'I designed and integrated the sensor, power, and communication systems for Project Aqua’s underwater ROV. My work included motor selection, power calculations, and onboard electronics.',
     tags: ['Power', 'Sensors', 'Comms'],
     url: repo + 'Underwater%20ROV',
+    images: [
+      { file: 'underwater-rov.webp', alt: 'Annotated rendering of Project Aqua’s underwater remotely operated vehicle', caption: 'Project Aqua’s ROV design.' },
+      { file: 'underwater-rov-electronics.webp', alt: 'Diagram showing connections between the onboard controller and four motors' },
+    ],
   },
   {
+    slug: 'iot-monitoring-and-control',
     title: 'Real-Time IoT Monitoring & Control System',
     description:
-      'Integrates pH, ultrasonic and temperature sensors, an OLED display, SIM800L, DC and servo motors, and temperature control.',
+      'An automated aquarium that monitors pH, water level, and temperature. It combines an OLED display and SIM800L GSM module with motor and temperature control.',
     tags: ['IoT', 'GSM', 'Embedded'],
     url: repo + 'Remote%20Monitoring%20and%20Controlled%20Automated%20%20IoT%20System',
+    images: [
+      { file: 'iot-aquarium.webp', alt: 'Prototype of the automated aquarium monitoring system' },
+      { file: 'iot-aquarium-electronics.webp', alt: 'Close-up of the aquarium monitoring electronics' },
+    ],
   },
   {
+    slug: 'lipo-6s-battery-management-system',
     title: 'LiPo 6S Battery Management System',
     description:
       'A 6S BMS built from analog components, including logic gates and op-amps, with Simulink simulation and a functional PCB.',
     tags: ['Analog', 'Simulink', 'PCB'],
     url: repo + 'Lipo%206s%20Battery%20Management%20System%20(BMS)',
+    images: [
+      { file: 'lipo-bms-board.webp', alt: 'Physical 6S battery management system board' },
+      { file: 'lipo-bms-layout.webp', alt: 'PCB layout for the 6S battery management circuit' },
+    ],
   },
   {
+    slug: 'sap-1-8-bit-computer',
     title: 'SAP-1 8-bit Computer',
     description:
       'A basic computer built from ICs, registers and flip-flops, simulated in Proteus and implemented on custom PCBs.',
     tags: ['Digital Logic', 'Proteus', 'PCB'],
     url: repo + 'SAP-1',
+    images: [
+      { file: 'sap-1-board.webp', alt: 'One of the assembled circuit boards for the SAP-1 computer' },
+      { file: 'sap-1-simulation.webp', alt: 'SAP-1 circuit design in Proteus' },
+    ],
   },
   {
+    slug: '8051-microcontroller-alarm-clock',
     title: '8051 Microcontroller Alarm Clock',
     description:
       'Assembly-coded alarm clock with real-time countdown, keypad interface, LCD, 7-segment displays and puzzle-solving functionality.',
     tags: ['8051', 'Assembly'],
     url: repo + 'Microcontroller%20(8051)%20based%20Digital%20Alarm%20Clock',
+    images: [
+      { file: '8051-alarm-clock.webp', alt: 'Wired alarm clock prototype with an illuminated LCD' },
+      { file: '8051-alarm-clock-simulation.webp', alt: 'Proteus simulation of the 8051 alarm clock with displays and keypad' },
+    ],
   },
   {
+    slug: 'prosthetic-leg-gait-cycle',
     title: 'Prosthetic Leg Gait Cycle Model',
     description:
       'A human leg gait cycle model built with neural networks and radial basis functions in Simulink.',
     tags: ['Simulink', 'Neural Networks'],
     url: repo + 'SIMULINK%20Model%20for%20a%20Prosthetic%20Leg%20Gait%20Cycle.',
+    images: [
+      { file: 'prosthetic-gait-model.webp', alt: 'Simulink block diagram of the prosthetic leg gait cycle model' },
+      { file: 'prosthetic-gait-output.webp', alt: 'Output of the prosthetic leg gait cycle simulation' },
+    ],
   },
 ];
 
@@ -177,14 +287,10 @@ export type Publication = {
   authors: string;
   title: string;
   venue: string;
-  // Short venue tag shown on the thumbnail tile until a figure is added.
-  short: string;
   details?: string;
   year: string;
   doi?: string;
   status?: string;
-  // Optional extras: figure in src/assets/papers/, and links.
-  image?: string;
   pdf?: string;
   code?: string;
   dataset?: string;
@@ -196,7 +302,6 @@ export const journalPapers: Publication[] = [
     authors: 'M. M. S. Shafi, K. M. Istiaque, **S. S. Sowad**, and M. T. Kawser',
     title: 'Drive-Test-Based LTE Handover Dataset for Cellular Mobility Studies in Urban Bangladesh',
     venue: 'Data in Brief',
-    short: 'DIB',
     details: 'Art. no. 113220',
     year: '2026',
     doi: '10.1016/j.dib.2026.113220',
@@ -209,7 +314,6 @@ export const conferencePapers: Publication[] = [
     authors: 'K. M. Istiaque, **S. S. Sowad**, M. M. S. Shafi, and M. T. Kawser',
     title: 'Reducing Handover and Ping-Pong Events in LTE Networks via Q-Learning and Subtractive Clustering',
     venue: '2025 8th International Seminar on Research of Information Technology and Intelligent Systems (ISRITI)',
-    short: 'ISRITI',
     details: 'Yogyakarta, Indonesia',
     year: '2025',
     doi: '10.1109/ISRITI68345.2025.11393278',
@@ -218,7 +322,6 @@ export const conferencePapers: Publication[] = [
     authors: 'K. M. Istiaque, M. M. S. Shafi, **S. S. Sowad**, and M. T. Kawser',
     title: 'Adaptive Handover Optimization in LTE: Comparative Evaluation of Fuzzy Logic and DQN',
     venue: '2025 IEEE Asia Pacific Conference on Wireless and Mobile (APWiMob)',
-    short: 'APWiMob',
     details: 'Bali, Indonesia, pp. 198–204',
     year: '2025',
     doi: '10.1109/APWiMob67231.2025.11269172',
@@ -227,7 +330,6 @@ export const conferencePapers: Publication[] = [
     authors: 'M. M. S. Shafi, K. M. Istiaque, **S. S. Sowad**, and M. T. Kawser',
     title: 'Handover Optimization in LTE Networks Using Contextual Bandit Reinforcement Learning and Real-World Data',
     venue: '2025 International Conference on Computer Engineering, Network, and Intelligent Multimedia (CENIM)',
-    short: 'CENIM',
     details: 'Surabaya, Indonesia, pp. 249–254',
     year: '2025',
     doi: '10.1109/CENIM67940.2025.11326341',
@@ -240,7 +342,6 @@ export const underReview: Publication[] = [
     title:
       'Triplet-Loss-Driven Contrastive Autoencoding for Anomaly-Based Handover Prediction Using Drive-Test Data in Dynamic Cellular Environment',
     venue: 'Ad Hoc Networks (Elsevier)',
-    short: 'Ad Hoc Netw.',
     year: 'Submitted',
     status: 'Under review',
   },

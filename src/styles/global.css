@@ -162,22 +162,6 @@
     text-decoration-color: currentColor;
   }
 
-  /* Publication / project thumbnail: an image, or a tile with the venue tag. */
-  .thumb {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    border-radius: 0.75rem;
-    background: linear-gradient(150deg, var(--blob-a), var(--blob-b));
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--text);
-    text-align: center;
-    line-height: 1.3;
-    padding: 0.25rem;
-  }
-
   /* Hover styles only for devices that really hover, so taps on phones don't leave them stuck. */
   @media (hover: hover) {
     .btn:hover {

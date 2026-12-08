@@ -1,21 +1,33 @@
 ---
 import Icon from './Icon.astro';
-import { sections } from '../data/cv';
+import { profile, sections } from '../data/cv';
+import { asset } from '../lib/rich';
+
+interface Props {
+  detail?: boolean;
+}
+
+const { detail = false } = Astro.props;
 ---
 
-<!-- Sticky top bar: one link per section. On narrow screens the row scrolls sideways. -->
 <div id="topbar" class="sticky top-0 z-50 border-b border-line bg-bg/80 backdrop-blur-md">
   <div class="container-page flex h-14 items-center gap-2">
-    <nav data-nav aria-label="Sections" class="no-scrollbar nav-strip min-w-0 flex-1 overflow-x-auto">
-      <ul class="relative flex h-14 w-max items-stretch gap-5 md:gap-[1.1rem] lg:gap-5">
-        {sections.map((s) => (
-          <li class="flex">
-            <a href={`#${s.id}`} data-nav-link class="nav-link flex items-center text-sm">{s.label}</a>
-          </li>
-        ))}
-        <li data-nav-line aria-hidden="true" class="nav-line"></li>
-      </ul>
-    </nav>
+    {detail ? (
+      <nav aria-label="Portfolio" class="min-w-0 flex-1">
+        <a href={asset('')} class="title-link inline-flex min-h-11 items-center text-sm font-semibold">{profile.name}</a>
+      </nav>
+    ) : (
+      <nav data-nav aria-label="Sections" class="no-scrollbar nav-strip min-w-0 flex-1 overflow-x-auto">
+        <ul class="relative flex h-14 w-max items-stretch gap-5 md:gap-[1.1rem] lg:gap-5">
+          {sections.map((s) => (
+            <li class="flex">
+              <a href={`#${s.id}`} data-nav-link class="nav-link flex items-center text-sm">{s.label}</a>
+            </li>
+          ))}
+          <li data-nav-line aria-hidden="true" class="nav-line"></li>
+        </ul>
+      </nav>
+    )}
     <button type="button" data-theme-toggle class="nav-toggle -mr-2.5 grid size-11 shrink-0 place-items-center" aria-label="Toggle color theme">
       <Icon name="sun" class="hidden dark:block" />
       <Icon name="moon" class="block dark:hidden" />

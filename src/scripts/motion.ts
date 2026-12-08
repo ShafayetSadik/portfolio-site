@@ -103,7 +103,7 @@ function initBlob(portrait: HTMLElement | null, figure: HTMLElement | null, wrap
 // Small reactions to the mouse. Skipped on touch screens.
 function initPointer() {
   document.querySelectorAll<HTMLElement>('[data-jelly]').forEach((el) => {
-    el.addEventListener('pointerenter', () => wobble(el, el.classList.contains('thumb') ? 1.1 : 0.45));
+    el.addEventListener('pointerenter', () => wobble(el, 0.45));
   });
   // Buttons lean toward the pointer, then spring back.
   document.querySelectorAll<HTMLElement>('[data-magnet]').forEach((el) => {
@@ -151,11 +151,7 @@ function initReveals() {
   document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => whenSeen(el, () => rise(el)));
   document.querySelectorAll<HTMLElement>('[data-reveal-group]').forEach((group) => {
     const items = group.querySelectorAll<HTMLElement>('[data-reveal-item]');
-    whenSeen(group, () => {
-      rise(items, stagger(STEP));
-      // Tiles inside the rows wobble once as they land.
-      group.querySelectorAll('.thumb').forEach((t, i) => setTimeout(() => wobble(t), 220 + i * STEP));
-    });
+    whenSeen(group, () => rise(items, stagger(STEP)));
   });
 }
 

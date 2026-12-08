@@ -3,6 +3,7 @@ import Section from './Section.astro';
 import { education, ielts } from '../data/cv';
 
 const bands = ielts.bands.map((b) => `${b.skill[0]} ${b.score.toFixed(1)}`).join(' · ');
+const { thesis } = education;
 ---
 
 <Section id="education" title="Education">
@@ -14,9 +15,14 @@ const bands = ielts.bands.map((b) => `${b.skill[0]} ${b.score.toFixed(1)}`).join
     <p class="mt-1 text-[0.9375rem] text-muted">
       {education.degree} · CGPA <span class="font-semibold text-ink">{education.cgpa}</span>
     </p>
-    <p class="mt-1 text-[0.9375rem] leading-snug text-muted">
-      Thesis:{' '}<a href={education.thesis.url} target="_blank" rel="noopener" class="a-link italic">{education.thesis.title}</a>
-    </p>
+    <div class="mt-5 border-l border-line pl-4 text-[0.9375rem] leading-relaxed text-muted">
+      <h4 class="font-semibold text-ink">Undergraduate Thesis</h4>
+      <p class="mt-1 leading-snug">
+        <a href={thesis.url} target="_blank" rel="noopener" class="a-link italic">{thesis.title}</a>
+      </p>
+      <p class="mt-2">Supervised by <span class="text-ink">{thesis.supervisor}</span>, {thesis.supervisorTitle}.</p>
+      <p class="mt-2">{thesis.summary}</p>
+    </div>
   </div>
 
   <p data-reveal class="mt-5 text-[0.9375rem] text-muted">

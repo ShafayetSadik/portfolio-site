@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Icon from '../../components/Icon.astro';
+import { experience, projects, type PortfolioEntry } from '../../data/cv';
+import { portfolioImage, type PortfolioSection } from '../../lib/portfolio';
+import { asset } from '../../lib/rich';
+
+interface Props {
+  entry: PortfolioEntry;
+  section: PortfolioSection;
+  company?: string;
+  role?: string;
+  tags?: string[];
+  repository?: string;
+  imageSource?: { url: string; label: string };
+}
+
+export function getStaticPaths() {
+  return [
+    ...experience.flatMap(({ company, role, work }) => work.map((entry) => ({
+      params: { section: 'experience', slug: entry.slug },
+      props: { entry, section: 'experience', company, role, imageSource: entry.imageSource } satisfies Props,
+    }))),
+    ...projects.map((entry) => ({
+      params: { section: 'projects', slug: entry.slug },
+      props: { entry, section: 'projects', tags: entry.tags, repository: entry.url } satisfies Props,
+    })),
+  ];
+}
+
+const { entry, section, company, role, tags, repository, imageSource } = Astro.props;
+const sectionLabel = section === 'experience' ? 'Experience' : 'Projects';
+const wideSizes = '(min-width: 1088px) 64rem, (min-width: 768px) calc(100vw - 4rem), calc(100vw - 2.5rem)';
+const halfSizes = '(min-width: 1088px) 31.5rem, (min-width: 768px) calc((100vw - 5rem) / 2), calc(100vw - 2.5rem)';
+---
+
+<Base title={entry.title} description={entry.description}>
+  <Nav detail />
+  <main id="main" class="container-page pb-16 pt-8 md:pb-24 md:pt-12">
+    <a href={asset(`#${section}`)} class="title-link inline-flex min-h-11 items-center gap-2 text-sm font-medium">
+      <Icon name="arrow-left" size={16} />
+      Back to {sectionLabel}
+    </a>
+
+    <article class="mt-7 md:mt-10">
+      <header class="max-w-3xl">
+        {company && <p class="mb-3 text-sm font-medium text-muted">{company} · {role}</p>}
+        <h1 class="text-[clamp(2.25rem,5.5vw,4.25rem)] font-semibold leading-[1.05] tracking-[-0.045em] text-pretty">{entry.title}</h1>
+        <p class="mt-5 max-w-2xl text-base leading-relaxed text-muted md:text-lg">{entry.description}</p>
+
+        {tags && <ul aria-label="Technologies" class="mt-5 flex flex-wrap gap-2">
+          {tags.map((tag) => <li class="rounded-full border border-line px-3 py-1 text-xs text-muted">{tag}</li>)}
+        </ul>}
+
+        {repository && <a href={repository} target="_blank" rel="noopener" class="quiet-link mt-4 min-h-11 text-sm font-medium">
+          <Icon name="github" size={16} />
+          View on GitHub
+          <Icon name="arrow-up-right" size={15} />
+        </a>}
+      </header>
+
+      {entry.images.length > 0 && <div class="mt-8 grid gap-x-4 gap-y-6 md:mt-10 md:grid-cols-2">
+        {entry.images.map(({ file, alt, caption }, i) => {
+          const wide = i === 0 && entry.images.length % 2 === 1;
+          const image = portfolioImage(section, file);
+          const widths = [...(wide ? [480, 800, 1200] : [480, 800]).filter((w) => w < image.width), image.width];
+          return (
+            <figure class:list={[wide && 'md:col-span-2']}>
+              <div class:list={['overflow-hidden rounded-2xl border border-line bg-surface', wide ? 'aspect-[4/3] md:aspect-[16/9]' : 'aspect-[4/3]']}>
+                <Image src={image} alt={alt} widths={widths} sizes={wide ? wideSizes : halfSizes} loading={i === 0 ? 'eager' : 'lazy'} class="h-full w-full object-contain" />
+              </div>
+              {caption && <figcaption class="mt-2 text-sm leading-relaxed text-muted">{caption}</figcaption>}
+            </figure>
+          );
+        })}
+      </div>}
+
+      {imageSource && <p class="mt-4 text-sm text-muted">
+        Image source <a href={imageSource.url} target="_blank" rel="noopener" class="a-link">{imageSource.label}</a>
+      </p>}
+    </article>
+  </main>
+</Base>
