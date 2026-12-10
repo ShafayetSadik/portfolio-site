@@ -22,7 +22,7 @@ export const profile = {
     'Systems Engineer specializing in autonomous drones, embedded hardware, and multi-domain system integration.',
   summary:
     'EEE graduate and Systems Engineer specializing in autonomous drones, embedded hardware, and multi-domain system integration. Experienced in applying machine learning to wireless communication and UAV systems. Adept at bridging hardware and software, with a strong research drive and commitment to collaboration.',
-  email: 'shafayetsadik@iut-dhaka.edu',
+  email: 'shafayetsadiksowad@gmail.com',
   phone: '+8801780622406',
   phoneDisplay: '+880 1780-622406',
   github: 'https://github.com/ShafayetSadik',
@@ -129,6 +129,24 @@ export const experience: Job[] = [
         images: [],
       },
       {
+        slug: 'gas-field-emission-measurement',
+        title: 'Drone-Based CO₂ and Methane Measurement',
+        description: 'I conducted site-level CO₂ and methane emission measurements across 3 gas fields (5 sites) using a DJI Matrice 400 with a custom gas-sensing payload, supporting OGMP 2.0 Level 5 methane reporting.',
+        images: [],
+      },
+      {
+        slug: 'drone-surveillance-system',
+        title: 'Multi-Drone Surveillance System',
+        description: 'I developed a drone surveillance system with real-time monitoring that combines video feeds and telemetry from multiple drones into a single system.',
+        images: [],
+      },
+      {
+        slug: 'solar-shading-analysis',
+        title: 'Solar Shading Analysis',
+        description: 'I developed a drone-based system for solar shading analysis.',
+        images: [],
+      },
+      {
         slug: 'swarm-drone-light-shows',
         title: 'Swarm Drone Light Shows',
         description: 'I developed synchronized flight control and formation execution for drone swarms, including a custom tool for designing aerial light show choreography.',
@@ -152,6 +170,24 @@ export const experience: Job[] = [
         description: 'I designed circuit schematics and PCBs, developed custom component libraries, and applied filtering, redundancy, and signal integrity practices.',
         images: [],
       },
+      {
+        slug: 'custom-payload-drones',
+        title: 'Custom Payload Drones',
+        description: 'I conducted R&D on drones carrying custom payloads.',
+        images: [],
+      },
+      {
+        slug: 'gps-denied-drones',
+        title: 'GPS-Denied Drone Systems',
+        description: 'I conducted R&D on drone systems that operate without GPS.',
+        images: [],
+      },
+      {
+        slug: 'counter-drone-systems',
+        title: 'Counter-Drone Systems',
+        description: 'I conducted R&D on counter-drone systems.',
+        images: [],
+      },
     ],
   },
   {
@@ -173,9 +209,21 @@ export const experience: Job[] = [
         images: [],
       },
       {
+        slug: 'sensor-and-flight-controller-configuration',
+        title: 'Sensor and Flight Controller Configuration',
+        description: 'I configured LiDAR, optical flow sensor, and Pixhawk parameters for sensing and flight-control integration.',
+        images: [],
+      },
+      {
         slug: 'cybernetics-circuit-design',
         title: 'Circuit and Schematic Development',
-        description: 'I contributed to circuit design and electrical schematic development as part of the R&D engineering team.',
+        description: 'I contributed to circuit design and schematic development, and assisted with custom schematic and library development, with exposure to commercial PCB design practices such as filtering, redundancy, and signal integrity.',
+        images: [],
+      },
+      {
+        slug: 'agv-research-review',
+        title: 'AGV Research Review',
+        description: 'I reviewed research papers for the AGV (automated guided vehicle) project to support technical understanding and system design decisions.',
         images: [],
       },
     ],
@@ -184,7 +232,7 @@ export const experience: Job[] = [
 
 type Project = PortfolioEntry & {
   tags: string[];
-  url: string;
+  url?: string;
   // Featured projects get a full row; the rest go in the "Other projects" line.
   featured?: boolean;
 };
@@ -192,6 +240,15 @@ type Project = PortfolioEntry & {
 const repo = 'https://github.com/ShafayetSadik/Projects/tree/main/';
 
 export const projects: Project[] = [
+  {
+    slug: 'lte-handover-optimization',
+    title: 'Machine Learning-Driven Handover Optimization in LTE Networks',
+    description:
+      'Used supervised ML models, K-Means clustering, and Q-learning to predict and optimize LTE handovers, using real drive-test signal measurements from Dhaka.',
+    tags: ['Machine Learning', 'Q-Learning', 'LTE'],
+    url: repo + 'Machine%20Learning%20project%20',
+    images: [],
+  },
   {
     slug: 'mars-rover',
     title: 'Mars Rover',
@@ -253,6 +310,38 @@ export const projects: Project[] = [
     images: [
       { file: 'lipo-bms-board.webp', alt: 'Physical 6S battery management system board' },
       { file: 'lipo-bms-layout.webp', alt: 'PCB layout for the 6S battery management circuit' },
+    ],
+  },
+  {
+    slug: 'analog-multiplexer',
+    title: '8:1 Analog Multiplexer Circuit',
+    description:
+      'An 8:1 analog multiplexer circuit designed for a VLSI design project.',
+    tags: ['VLSI', 'Cadence Virtuoso'],
+    url: repo + '8%EF%80%BA1%20Analog%20Multiplexer%20Circuit',
+    images: [
+      { file: 'analog-mux-circuit.webp', alt: 'Complete circuit diagram of the 8:1 analog multiplexer test bench' },
+      { file: 'analog-mux-schmitt-trigger.webp', alt: 'Schmitt trigger circuit schematic used in the multiplexer design' },
+    ],
+  },
+  {
+    slug: 'remote-battery-monitoring',
+    title: 'Remote Battery Level Monitoring and Tracking System',
+    description:
+      'A GPS-enabled IoT monitoring system built with an ESP32, voltage and current sensing, and Blynk integration.',
+    tags: ['ESP32', 'Blynk IoT', 'GPS'],
+    url: repo + 'remote_voltage_monitoring',
+    images: [],
+  },
+  {
+    slug: 'solar-panel-cleaning-system',
+    title: 'Solar Panel Cleaning System with Pump Control',
+    description:
+      'Monitors solar panel voltage and current through Blynk IoT and, when output drops, uses a SIM800L GSM module to switch on a pump that hoses the panel clean. Built with an MPPT charge controller, voltage sensor, and Arduino.',
+    tags: ['IoT', 'GSM', 'Arduino'],
+    url: repo + 'Solar%20panel%20cleaning%20System%20with%20Pump%20Control%20using%20SIM%20module',
+    images: [
+      { file: 'solar-panel-cleaning.webp', alt: 'Arduino, relay modules, and SIM800L GSM module wired together on a desk' },
     ],
   },
   {
