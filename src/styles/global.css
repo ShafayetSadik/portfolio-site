@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/geist/wght.css';
-@import '@fontsource-variable/geist-mono/wght.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -42,7 +41,7 @@
 
 @theme inline {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -246,4 +245,13 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Sections below the fold skip layout and paint until they come near the
+   viewport; "auto" remembers each section's real height once it has been shown.
+   Only on a fresh visit (.lazy-ok): jumps to a section need real heights, so
+   in-page links, #links, reloads and back/forward lay out the whole page. */
+.lazy-ok .lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }

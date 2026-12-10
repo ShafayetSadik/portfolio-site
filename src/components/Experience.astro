@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import Section from './Section.astro';
 import { experience } from '../data/cv';
 import { detailPath } from '../lib/portfolio';
@@ -11,7 +12,11 @@ const VISIBLE_ON_PHONE = 4;
   <ol class="space-y-12">
     {experience.map((job, i) => (
       <li data-reveal>
-        <h3 class="text-lg font-semibold tracking-[-0.015em]">{job.company}</h3>
+        <h3 class="text-lg font-semibold tracking-[-0.015em]">
+          <a href={job.website} target="_blank" rel="noopener" class="title-link">
+            {job.company}<Icon name="globe" size={16} class="ml-1 inline-block align-[-0.125em] text-accent" />
+          </a>
+        </h3>
         <ul class="mt-2 list-disc space-y-1 pl-5 marker:text-faint">
           {job.timeline.map(({ level, period }) => (
             <li class="text-[0.9375rem]">

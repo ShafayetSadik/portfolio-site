@@ -1,7 +1,18 @@
-import { animate, spring, waapi } from 'animejs';
+import { spring, stagger, waapi } from 'animejs';
 
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Small UI motion uses the browser's own animations (no JS animation engine).
+const OUT_BACK = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+
+// Before jumping to a section, lay out the whole page so the jump lands exactly
+// (off-screen sections only have estimated heights until then; see .lazy-ok).
+const layoutAll = () => root.classList.remove('lazy-ok');
+document.addEventListener('click', (event) => {
+  const link = event.target instanceof Element ? event.target.closest('a[href*="#"]') : null;
+  if (link instanceof HTMLAnchorElement && link.pathname === location.pathname && link.hash) layoutAll();
+}, { capture: true });
+addEventListener('hashchange', layoutAll);
 
 // Theme toggle -------------------------------------------------------------
 document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
@@ -12,7 +23,9 @@ document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn
       localStorage.setItem('theme', next);
     } catch {}
     if (!reduced) {
-      animate(btn.querySelectorAll('svg'), { rotate: [-90, 0], scale: [0.6, 1], duration: 450, ease: 'outBack' });
+      btn.querySelectorAll('svg').forEach((svg) =>
+        svg.animate({ rotate: ['-90deg', '0deg'], scale: [0.6, 1] }, { duration: 450, easing: OUT_BACK }),
+      );
     }
   });
 });
@@ -29,7 +42,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-expand]').forEach((btn) => {
     extras[0]?.setAttribute('tabindex', '-1');
     extras[0]?.focus({ preventScroll: true });
     if (!reduced) {
-      animate(extras, { opacity: [0, 1], y: [8, 0], delay: (_, i) => i * 50, duration: 400, ease: 'outQuart' });
+      // waapi keeps the end state, which also overrides the hidden-until-revealed style.
+      waapi.animate(extras, { opacity: [0, 1], translate: ['0 8px', '0 0'], delay: stagger(50), duration: 400, ease: 'outQuart' });
     }
   });
 });
@@ -52,7 +66,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-more-toggle]').forEach((btn)
     const h = box.scrollHeight;
     const run = box.animate({ height: open ? ['0px', `${h}px`] : [`${h}px`, '0px'], opacity: open ? [0, 1] : [1, 0] }, { duration: open ? 520 : 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
     if (open) {
-      animate(box.querySelectorAll('p'), { y: [10, 0], delay: (_, i) => 60 + i * 60, duration: 600, ease: spring({ bounce: 0.3, duration: 600 }) });
+      waapi.animate(box.querySelectorAll('p'), { translate: ['0 10px', '0 0'], delay: stagger(60, { start: 60 }), ease: spring({ bounce: 0.3, duration: 600 }) });
     } else {
       run.onfinish = () => box.removeAttribute('data-open');
     }
@@ -70,11 +84,15 @@ if (toTop && intro) {
     shown = show;
     if (show) {
       toTop.dataset.show = '';
-      if (!reduced) animate(toTop, { opacity: [0, 1], scale: [0.8, 1], duration: 300, ease: 'outBack' });
+      if (!reduced) toTop.animate({ opacity: [0, 1], scale: [0.8, 1] }, { duration: 300, easing: OUT_BACK });
     } else if (reduced) {
       delete toTop.dataset.show;
     } else {
-      animate(toTop, { opacity: 0, scale: 0.8, duration: 200, ease: 'inQuad', onComplete: () => { if (!shown) delete toTop.dataset.show; } });
+      const hide = toTop.animate({ opacity: [1, 0], scale: [1, 0.8] }, { duration: 200, easing: 'cubic-bezier(0.11, 0, 0.5, 0)', fill: 'forwards' });
+      hide.onfinish = () => {
+        if (!shown) delete toTop.dataset.show;
+        hide.cancel();
+      };
     }
   }).observe(intro);
 }
@@ -85,16 +103,37 @@ const line = document.querySelector<HTMLElement>('[data-nav-line]');
 if (strip && line) {
   const links = [...strip.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')];
   const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+  // Links inside a dropdown are shown in the bar by that dropdown's button.
+  const menus = [...strip.querySelectorAll<HTMLElement>('[data-nav-menu]')];
+  const triggers = menus.map((m) =>
+    m.showPopover ? strip.querySelector<HTMLButtonElement>(`[popovertarget="${m.id}"]`) : null,
+  );
+  const menuOf = (link: HTMLAnchorElement) => menus.findIndex((m) => m.contains(link));
+  const navItem = (link: HTMLAnchorElement) => triggers[menuOf(link)] ?? link;
   let current = -1;
   // After a click the clicked link stays marked until the visitor scrolls themselves.
   let locked = false;
 
+  const placeMenu = (k: number) => {
+    const trigger = triggers[k];
+    if (!trigger) return;
+    const { right, bottom } = trigger.getBoundingClientRect();
+    menus[k].style.setProperty('--nav-menu-right', `${right}px`);
+    menus[k].style.setProperty('--nav-menu-top', `${bottom + 4}px`);
+  };
+  menus.forEach((m, k) =>
+    m.addEventListener('beforetoggle', (event) => {
+      if (event.newState === 'open') placeMenu(k);
+    }),
+  );
+
   const slide = spring({ bounce: 0.35, duration: 480 });
   let at = '';
   const placeLine = (glide = false) => {
-    const a = links[current];
-    if (!a) return;
-    const to = `translateX(${a.offsetLeft}px) scaleX(${a.offsetWidth})`;
+    const link = links[current];
+    if (!link) return;
+    const item = navItem(link);
+    const to = `translateX(${item.offsetLeft}px) scaleX(${item.offsetWidth})`;
     if (glide && at && !reduced) waapi.animate(line, { transform: [getComputedStyle(line).transform, to], ease: slide });
     else {
       line.getAnimations().forEach((x) => x.cancel());
@@ -105,16 +144,19 @@ if (strip && line) {
   const fades = () => {
     strip.toggleAttribute('data-more-left', strip.scrollLeft > 4);
     strip.toggleAttribute('data-more-right', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 4);
+    menus.forEach((m, k) => triggers[k] && m.matches(':popover-open') && placeMenu(k));
   };
   const setCurrent = (i: number) => {
     if (i === current) return;
     links[current]?.removeAttribute('aria-current');
     current = i;
-    const a = links[i];
-    a.setAttribute('aria-current', 'true');
+    const link = links[i];
+    const item = navItem(link);
+    link.setAttribute('aria-current', 'true');
+    triggers.forEach((t) => t?.toggleAttribute('data-current', item === t));
     placeLine(true);
     // On phones, keep the current link in the middle of the row.
-    strip.scrollTo({ left: a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
+    strip.scrollTo({ left: item.offsetLeft - (strip.clientWidth - item.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
   };
   let queued = false;
   const update = () => {
@@ -137,11 +179,24 @@ if (strip && line) {
     queued = true;
     requestAnimationFrame(update);
   };
+  const select = (i: number) => {
+    locked = true;
+    setCurrent(i);
+  };
+  const syncHash = () => {
+    const i = links.findIndex((link) => link.hash === location.hash);
+    if (i >= 0) select(i);
+    else {
+      locked = false;
+      queue();
+    }
+  };
 
-  links.forEach((a, i) =>
-    a.addEventListener('click', () => {
-      locked = true;
-      setCurrent(i);
+  links.forEach((link, i) =>
+    link.addEventListener('click', () => {
+      const k = menuOf(link);
+      if (triggers[k]) menus[k].hidePopover();
+      select(i);
     }),
   );
   const unlock = () => {
@@ -149,6 +204,7 @@ if (strip && line) {
   };
   for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(type, unlock, { passive: true });
 
+  addEventListener('hashchange', syncHash);
   addEventListener('scroll', queue, { passive: true });
   strip.addEventListener('scroll', fades, { passive: true });
   const relayout = () => {
@@ -158,6 +214,7 @@ if (strip && line) {
   };
   addEventListener('resize', relayout);
   document.fonts?.ready.then(relayout);
+  if (location.hash) syncHash();
   update();
   fades();
 }

@@ -1,0 +1,84 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import Section from './Section.astro';
+import { talkPhotos } from '../data/cv';
+
+const images = import.meta.glob<ImageMetadata>('../assets/Talks & Workshops/*.{jpg,jpeg}', {
+  eager: true,
+  import: 'default',
+});
+const photos = await Promise.all(talkPhotos.map(async ({ file, alt }) => {
+  const image = images[`../assets/Talks & Workshops/${file}`];
+  if (!image) throw new Error(`Missing talks and workshops photo: ${file}`);
+  const full = await getImage({ src: image, width: Math.min(image.width, 1920), format: 'webp' });
+  return { image, alt, full: full.src };
+}));
+---
+
+<Section id="talks-workshops" title="Talks & Workshops">
+  <ul id="talk-photos" data-reveal-group role="list" class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+    {photos.map(({ image, alt, full }) => (
+      <li data-reveal-item>
+        <a
+          href={full}
+          aria-haspopup="dialog"
+          data-width={image.width}
+          data-height={image.height}
+          class="block aspect-[4/3] cursor-zoom-in overflow-hidden rounded-xl border border-line bg-surface-2 transition-colors hover:border-accent/60"
+        >
+          <span class="sr-only">Enlarge photo</span>
+          <Image
+            src={image}
+            alt={alt}
+            width={480}
+            widths={[240, 480, Math.min(720, image.width)]}
+            sizes="(min-width: 1280px) 12rem, (min-width: 1024px) 16rem, (min-width: 640px) 30vw, 46vw"
+            loading="lazy"
+            class:list={['size-full', image.width / image.height < 1.25 ? 'object-contain' : 'object-cover']}
+          />
+        </a>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<dialog id="talk-photo-dialog" aria-label="Talks & Workshops photo" class="m-auto w-fit max-w-[calc(100%-1.5rem)] overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-xl backdrop:bg-black/80">
+  <div>
+    <form method="dialog" class="flex justify-end border-b border-line px-2">
+      <button type="submit" autofocus class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-surface-2">
+        <Icon name="close" size={16} /> Close
+      </button>
+    </form>
+    <img alt="" class="block h-auto max-h-[calc(100dvh-5rem)] w-auto max-w-full object-contain" />
+  </div>
+</dialog>
+
+<script>
+  const gallery = document.getElementById('talk-photos');
+  const dialog = document.querySelector<HTMLDialogElement>('#talk-photo-dialog');
+  const photo = dialog?.querySelector('img');
+
+  if (gallery && photo && typeof dialog?.showModal === 'function') {
+    gallery.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a') : null;
+      const preview = link?.querySelector('img');
+      if (!link || !preview) return;
+
+      event.preventDefault();
+      photo.alt = preview.alt;
+      photo.width = Number(link.dataset.width);
+      photo.height = Number(link.dataset.height);
+      photo.src = link.href;
+      dialog.showModal();
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      if (!dialog.open) photo.removeAttribute('src');
+    });
+  }
+</script>

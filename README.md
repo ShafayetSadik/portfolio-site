@@ -31,6 +31,8 @@ The **Download CV** button serves `public/Shafayet_Sadik_Sowad_CV.pdf`. To updat
 - **Portrait:** a photo with the background removed (transparent PNG), cut from the waist up, at `src/assets/portrait.png` (set by `photo` in `profile`). Its flat bottom edge sits on the line under the intro. Original photos go in `images/`, which is not committed.
 - Work and project pages read an `images` array from their entry in `cv.ts`. Leave it empty to hide the gallery. To add images, put files in `src/assets/experience/` or `src/assets/projects/` and provide each image’s `file`, `alt`, and optional `caption`. The first project image also appears on its featured card. Use `imageSource` on a work entry to credit external images.
 - Give each work or project a unique `slug` within its section. The slug sets its page URL. A project's `url` is the GitHub link on its detail page.
+- **Certificates (Honors):** put the PDF or photo in `src/assets/certs/` and set `certificate` to its file name on the matching entry in `awards` (`cv.ts`). Then run `python scripts/cert-previews.py` (needs `pip install pymupdf pillow`) to make the preview images the site shows. Only the previews are published, not the original files. Sideways photos are turned upright with the `ROTATE` list in that script.
+- **Talks & Workshops and PCB Designs:** photos go in `src/assets/Talks & Workshops/` (listed in `talkPhotos` in `cv.ts`) and `src/assets/pcb/<slug>/` (listed in `src/data/pcb.ts`).
 
 Astro automatically resizes images and converts them to AVIF/WebP at build time.
 

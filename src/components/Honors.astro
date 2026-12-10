@@ -1,20 +1,35 @@
 ---
+import { existsSync } from 'node:fs';
+import Icon from './Icon.astro';
 import Section from './Section.astro';
 import { leadership, awards } from '../data/cv';
+import { asset } from '../lib/rich';
+
+// Certificates (PDFs or photos) live in src/assets/certs/; their preview images,
+// made by scripts/cert-previews.py, in src/assets/certs/previews/.
+const previews = import.meta.glob<ImageMetadata>('../assets/certs/previews/*.webp', {
+  eager: true,
+  import: 'default',
+});
+
+const honors = awards.map((award) => {
+  const file = award.certificate;
+  if (!file) return { ...award };
+  const preview = previews[`../assets/certs/previews/${file.replace(/\.[^.]+$/, '')}.webp`];
+  if (!existsSync(`${process.cwd()}/src/assets/certs/${file}`)) throw new Error(`Missing certificate: src/assets/certs/${file}`);
+  if (!preview) throw new Error(`Missing certificate preview for ${file}: run python scripts/cert-previews.py`);
+  // Vite's dev URLs need the site's base path when opened directly.
+  const url = (src: string) => (src.startsWith('/@fs/') ? asset(src) : src);
+  return {
+    ...award,
+    preview,
+    full: url(preview.src),
+  };
+});
 ---
 
-<Section id="honors" title="Honors & Leadership">
-  <p data-reveal class="label">Competitions</p>
-  <ul data-reveal-group class="mt-1 divide-y divide-line [&>li]:py-3 text-[0.9375rem] leading-snug">
-    {awards.map((a) => (
-      <li data-reveal-item>
-        <span class="font-semibold">{a.result}</span>, {a.event}{' '}
-        <span class="text-muted">({a.place}), with {a.team}</span>
-      </li>
-    ))}
-  </ul>
-
-  <p data-reveal class="label mt-7">Leadership</p>
+<Section id="honors" title="Leadership & Honors">
+  <p data-reveal class="label">Leadership</p>
   <ul data-reveal-group class="mt-1 divide-y divide-line [&>li]:py-3 text-[0.9375rem] leading-snug">
     {leadership.map((l) => (
       <li data-reveal-item class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
@@ -26,4 +41,113 @@ import { leadership, awards } from '../data/cv';
       </li>
     ))}
   </ul>
+
+  <p data-reveal class="label mt-8">Honors</p>
+  <ul id="honor-cards" data-reveal-group role="list" class="mt-3 grid gap-3 sm:grid-cols-2">
+    {honors.map((h) => {
+      const body = (
+        <>
+          <span class="flex items-center justify-between gap-2 text-sm font-semibold text-accent">
+            {h.result}
+            <Icon name="trophy" size={16} class="shrink-0" />
+          </span>
+          <span class="mt-1.5 block text-[0.9375rem] font-semibold leading-snug text-ink">{h.event}</span>
+          <span class="mt-1 block text-[0.8125rem] leading-relaxed text-muted">{h.place} · {h.team}</span>
+          {h.full && <span class="mt-2 block text-xs font-medium text-accent">View certificate</span>}
+        </>
+      );
+      return (
+        <li data-reveal-item>
+          {h.full && h.preview ? (
+            <a
+              href={h.full}
+              target="_blank"
+              rel="noopener"
+              aria-haspopup="dialog"
+              data-cert
+              data-title={`${h.result}, ${h.event}`}
+              data-width={h.preview.width}
+              data-height={h.preview.height}
+              data-jelly
+              class="honor cursor-zoom-in"
+            >
+              {body}
+            </a>
+          ) : (
+            <div class="honor">{body}</div>
+          )}
+        </li>
+      );
+    })}
+  </ul>
 </Section>
+
+<dialog
+  id="cert-viewer"
+  aria-labelledby="cert-title"
+  class="m-auto w-fit max-w-[calc(100%-1.5rem)] overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-xl backdrop:bg-black/80"
+>
+  <div>
+    <header class="flex items-center justify-between gap-x-3 border-b border-line py-1 pr-2 pl-4">
+      <h3 id="cert-title" class="min-w-0 text-sm font-semibold leading-snug"></h3>
+      <div class="flex shrink-0 items-center">
+        <form method="dialog">
+          <button type="submit" autofocus aria-label="Close certificate" class="grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-surface-2">
+            <Icon name="close" size={22} />
+          </button>
+        </form>
+      </div>
+    </header>
+    <div class="flex justify-center bg-surface-2">
+      <img alt="" class="block h-auto max-h-[calc(100dvh-6rem)] w-auto max-w-full object-contain" />
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .honor {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background: var(--surface);
+    transition: border-color 0.2s ease;
+  }
+  @media (hover: hover) {
+    a.honor:hover {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    }
+  }
+</style>
+
+<script>
+  const cards = document.getElementById('honor-cards');
+  const viewer = document.querySelector<HTMLDialogElement>('#cert-viewer');
+  const image = viewer?.querySelector('img');
+  const title = viewer?.querySelector('#cert-title');
+
+  if (cards && image && title && typeof viewer?.showModal === 'function') {
+    cards.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('[data-cert]') : null;
+      if (!link) return;
+
+      event.preventDefault();
+      title.textContent = link.dataset.title ?? '';
+      image.alt = `Certificate: ${link.dataset.title ?? ''}`;
+      image.width = Number(link.dataset.width);
+      image.height = Number(link.dataset.height);
+      image.src = link.href;
+      viewer.showModal();
+    });
+
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener('close', () => {
+      if (!viewer.open) image.removeAttribute('src');
+    });
+  }
+</script>

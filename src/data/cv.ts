@@ -36,7 +36,7 @@ export const profile = {
   photo: 'portrait.png' as string | null,
 };
 
-// Links in the top bar, in page order. Each id must match a section on the page.
+// Top-bar links and dropdown groups, in page order. Link IDs match page sections.
 export const sections = [
   { id: 'top', label: 'About' },
   { id: 'research', label: 'Research' },
@@ -46,6 +46,16 @@ export const sections = [
   { id: 'education', label: 'Education' },
   { id: 'honors', label: 'Honors' },
   { id: 'skills', label: 'Skills' },
+  {
+    id: 'others',
+    label: 'Others',
+    children: [
+      { id: 'certification', label: 'Certification' },
+      { id: 'blog', label: 'Blog' },
+      { id: 'talks-workshops', label: 'Talks & Workshops' },
+      { id: 'pcb-designs', label: 'PCB Designs' },
+    ],
+  },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -85,6 +95,7 @@ type Work = PortfolioEntry & {
 
 type Job = {
   company: string;
+  website: string;
   role: string;
   timeline: { level?: string; period: string }[];
   work: Work[];
@@ -93,6 +104,7 @@ type Job = {
 export const experience: Job[] = [
   {
     ...currentJob,
+    website: 'https://antsbd.com/',
     timeline: [
       { level: 'L1', period: 'Oct 2025 – Aug 2026' },
       { level: 'L2', period: 'Aug 2026 – Present' },
@@ -144,6 +156,7 @@ export const experience: Job[] = [
   },
   {
     company: 'Cybernetics Hi-Tech Solutions (Pvt.) Ltd.',
+    website: 'https://cyberneticsbd.com/',
     role: 'R&D Engineer Intern',
     timeline: [{ period: 'Jun 2024 – Oct 2025' }],
     work: [
@@ -352,6 +365,86 @@ export const dataset = {
   host: 'Mendeley Data',
 };
 
+export const blogPosts = [
+  {
+    title: 'How to Interface a Servo Motor with Arduino',
+    publication: 'Embedded There',
+    description: 'A hands-on tutorial on wiring an SG90 servo to an Arduino Uno and controlling its position with the Arduino Servo library.',
+    url: 'https://embeddedthere.com/how-to-inerface-servo-motor-with-arduino/',
+  },
+];
+
+export const talkPhotos: PortfolioImage[] = [
+  {
+    file: '936467295_1219216463866618_735790683824482268_n.jpg',
+    alt: 'Project Boot Camp poster for Fundamentals of Quadcopters and Avionics, featuring Shafayet as an instructor.',
+  },
+  {
+    file: '797653416_1482306600613531_2672377010698608723_n.jpg',
+    alt: 'PCB Design Workshop and Contest poster introducing Shafayet as an instructor and judge.',
+  },
+  {
+    file: '896003275_1032225513225092_1741462781781497184_n.jpg',
+    alt: 'Drone Forge poster introducing Shafayet as an instructor.',
+  },
+  {
+    file: '897133251_1527013122809545_1725890873381631904_n.jpg',
+    alt: 'PCB Designing Workshop and Contest poster introducing Shafayet as an instructor.',
+  },
+  {
+    file: 'WhatsApp Image 2026-12-09 at 11.30.40 PM.jpeg',
+    alt: 'Shafayet speaking into a microphone on an auditorium stage.',
+  },
+  {
+    file: 'WhatsApp Ismage 2026-12-09 at 11.30.40 PM.jpeg',
+    alt: 'View from the stage as Shafayet addresses a full auditorium.',
+  },
+  {
+    file: '935784270_1157074320452893_3919940340013095914_n.jpg',
+    alt: 'Shafayet presenting a slide during the Fundamentals of Quadcopters and Avionics session.',
+  },
+  {
+    file: 'WhatsApp Image 2026-12-09 at 11.46.45 PM.jpeg',
+    alt: 'Shafayet pointing to a slide on drone pitch and yaw during the Fundamentals of Quadcopters and Avionics session.',
+  },
+  {
+    file: 'sasd.jpeg',
+    alt: 'Shafayet explaining inner- and outer-rotor brushless motors during the Fundamentals of Quadcopters and Avionics session.',
+  },
+  {
+    file: '471674740_122212469990021136_6486260736131108575_n.jpg',
+    alt: 'Shafayet speaking at a lectern at the Meet with RS event.',
+  },
+  {
+    file: '541423369_122251260056021136_4539979103384638286_n.jpg',
+    alt: 'Shafayet explaining a topic at the front of a classroom.',
+  },
+  {
+    file: '470176008_122210176148021136_2909444449546608463_n.jpg',
+    alt: 'A classroom audience seated at tables during a session.',
+  },
+  {
+    file: '487478855_1048178640692998_3435602237153244727_n.jpg',
+    alt: 'A projected welcome slide for day two of the Basic Arduino and Robotics Workshop.',
+  },
+  {
+    file: '488086039_1048178587359670_8984390110603030271_n.jpg',
+    alt: 'Two presenters beside the lectern and projection screen at the Arduino and Robotics Workshop.',
+  },
+  {
+    file: '487859761_1048178650692997_2002036221097264750_n.jpg',
+    alt: 'Attendees seated in the lecture room at the Arduino and Robotics Workshop.',
+  },
+  {
+    file: '825278740_1796460861550963_8693869545056342139_n.jpg',
+    alt: 'Group photo from the seminar Airborne: Bangladesh’s Path to Drone Era.',
+  },
+  {
+    file: '678746640_1561148022334357_2211037931571442729_n.jpg',
+    alt: 'An overhead group photo of attendees gathered in a courtyard.',
+  },
+];
+
 export const skills = [
   {
     group: 'Robotics & Autonomy',
@@ -390,9 +483,8 @@ export const education = {
       'Machine Learning-Driven Handover Optimization in LTE Networks: Quality Signal Indicator, Classifier-Based Prediction Analysis and Hybrid Q-Learning',
     url: 'https://github.com/ShafayetSadik/thesis',
     supervisor: 'Dr. Mohammad Tawhid Kawser',
+    supervisorScholar: 'https://scholar.google.com/citations?user=Ks1nC4cAAAAJ&hl=en',
     supervisorTitle: 'Professor, Department of EEE, IUT',
-    summary:
-      'Conducted a drive-test-based study of LTE networks in Dhaka to build a real-world dataset focused on signal quality indicators for handover analysis. Developed machine learning and hybrid Q-learning frameworks to predict and optimize handover decisions.',
   },
   coursework: [
     [
@@ -540,9 +632,24 @@ export const leadership = [
   { role: 'Head of PCB', org: 'Accelerate', note: 'Inter-University PCB Design Competition', period: 'Jul 2024' },
 ];
 
-export const awards = [
-  { result: '2nd Place', team: 'Project Aqua', event: 'Underwater Vehicle Design Challenge 2023', place: 'IIT Guwahati, India' },
-  { result: '6th Place · ABEX Task Winner', team: 'Project Altair', event: 'International Rover Challenge 2024', place: 'Coimbatore, India' },
+// certificate: file name of a certificate (PDF or photo) in src/assets/certs/.
+// Its preview image (src/assets/certs/previews/) is made by scripts/cert-previews.py.
+export interface Award {
+  result: string;
+  team: string;
+  event: string;
+  place: string;
+  certificate?: string;
+}
+
+// Newest first.
+export const awards: Award[] = [
+  { result: '18th Place', team: 'Project Altair', event: 'University Rover Challenge 2025', place: 'USA', certificate: '3468139f-5a35-49b6-99bc-1aecb23f3226.jpg' },
+  { result: '6th Place · ABEX Task Winner', team: 'Project Altair', event: 'International Rover Challenge 2024', place: 'Coimbatore, India', certificate: 'irc-2024.pdf' },
   { result: 'Top 12 Finalist', team: 'Project Aero', event: 'International Space Drone Challenge 2024', place: 'India' },
-  { result: '18th Place', team: 'Project Altair', event: 'University Rover Challenge 2025', place: 'USA' },
+  { result: 'On-site Finalist · Electronics Lead', team: 'Project Altair', event: 'European Rover Challenge 2023', place: 'Kielce, Poland', certificate: '2023-onsite-project-altair-shafayet-sadik-sowad.pdf' },
+  { result: '2nd Place', team: 'Project Aqua', event: 'Underwater Vehicle Design Challenge 2023', place: 'IIT Guwahati, India' },
+  { result: '20th Place', team: 'IUT Mars Rover (Team Avijatrik)', event: 'International Rover Design Challenge 2022', place: 'Space Robotics Society', certificate: '1718906484061.jpeg' },
+  { result: 'Participant', team: 'IUT Mars Rover (Team Avijatrik)', event: 'European Rover Challenge 2022', place: 'Kielce, Poland', certificate: 'erc-2022.pdf' },
+  { result: 'Pre-final Qualifier', team: 'Individual', event: 'International Astronomy and Astrophysics Competition 2022', place: 'Qualification round', certificate: '1718907497549.jpg' },
 ];

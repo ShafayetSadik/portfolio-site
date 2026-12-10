@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import { profile } from '../data/cv';
 import { asset } from '../lib/rich';
+// Preloaded so the first layout already uses the real font (no second layout pass).
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 
 interface Props {
   title?: string;
@@ -24,6 +26,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
     <link rel="canonical" href={canonical} />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0c0d" media="(prefers-color-scheme: dark)" />
@@ -44,6 +47,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         d.dataset.theme = dark ? 'dark' : 'light';
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+        var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+        if (!location.hash && (!nav || nav.type === 'navigate')) d.classList.add('lazy-ok');
       })();
     </script>
 

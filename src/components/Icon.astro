@@ -24,7 +24,8 @@ interface Props {
     | 'route'
     | 'cube'
     | 'scan-eye'
-    | 'layers';
+    | 'layers'
+    | 'trophy';
   size?: number;
   class?: string;
 }
@@ -125,6 +126,12 @@ const stroke = {
 {name === 'layers' && (
   <svg width={size} height={size} viewBox="0 0 24 24" {...stroke} aria-hidden="true" class={className}>
     <path d="m12 3 9 5-9 5-9-5z" /><path d="m3 13 9 5 9-5" />
+  </svg>
+)}
+{name === 'trophy' && (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...stroke} aria-hidden="true" class={className}>
+    <path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.9M17 6h2.5a2.5 2.5 0 0 1-2.6 3.9" />
+    <path d="M12 14v3M8.5 21h7M9.5 21l.5-4h4l.5 4" />
   </svg>
 )}
 {name === 'sun' && (

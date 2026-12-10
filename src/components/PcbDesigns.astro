@@ -1,0 +1,168 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Section from './Section.astro';
+import { pcbDesigns } from '../data/pcb';
+import { asset } from '../lib/rich';
+
+const images = import.meta.glob<ImageMetadata>('../assets/pcb/*/*.webp', { eager: true, import: 'default' });
+const designs = pcbDesigns.map(({ slug, title, views }) => ({
+  id: `pcb-${slug}`,
+  title,
+  views: views.map(({ file, caption }) => {
+    const image = images[`../assets/pcb/${slug}/${file}`];
+    if (!image) throw new Error(`Missing PCB design image: ${slug}/${file}`);
+    // Navigating directly to Vite's dev image URL needs the site's base path.
+    const fullSizeUrl = image.src.startsWith('/@fs/') ? asset(image.src) : image.src;
+    return { image, caption, fullSizeUrl };
+  }),
+}));
+---
+
+<Section id="pcb-designs" title="PCB Designs" subtitle="EasyEDA, Eagle, Altium, KiCAD">
+  <ul data-reveal-group class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" role="list">
+    {designs.map(({ id, title, views }) => (
+      <li data-reveal-item>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls={id}
+          data-open-pcb={id}
+          class="flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-line bg-surface text-left transition-colors hover:border-accent/60"
+        >
+          <Image
+            src={views[0].image}
+            alt=""
+            width={240}
+            widths={[160, 240, Math.min(480, views[0].image.width)]}
+            sizes="(min-width: 1280px) 12rem, (min-width: 1024px) 16rem, (min-width: 640px) 30vw, 46vw"
+            loading="lazy"
+            class="aspect-[4/3] w-full border-b border-line bg-surface-2 object-contain"
+          />
+          <span class="flex flex-1 flex-col gap-2 p-3">
+            <span class="text-sm font-semibold leading-snug">{title}</span>
+            <span class="mt-auto text-xs text-muted">{views.length} {views.length === 1 ? 'image' : 'images'}</span>
+          </span>
+        </button>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+{designs.map(({ id, title, views }) => (
+  <dialog
+    id={id}
+    aria-labelledby={`${id}-title`}
+    class="m-auto w-[calc(100%-1.5rem)] max-w-5xl overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-xl backdrop:bg-black/75"
+  >
+    <!-- Built on first open, so the closed dialogs add nothing to page load. -->
+    <template data-lazy>
+    <div class="flex max-h-[calc(100dvh-1.5rem)] flex-col">
+      <header class="flex items-center justify-between gap-3 border-b border-line px-4 py-2 sm:px-5">
+        <h3 id={`${id}-title`} class="font-semibold leading-snug sm:text-lg">{title}</h3>
+        <form method="dialog">
+          <button type="submit" autofocus class="min-h-11 cursor-pointer rounded-lg px-3 text-sm font-semibold hover:bg-surface-2">Close</button>
+        </form>
+      </header>
+      <div role="region" aria-label="Project images" tabindex="0" class="overflow-y-auto overscroll-contain p-4 focus-visible:outline-offset-[-3px] sm:p-5">
+        <ul role="list" class="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          {views.map(({ image, caption, fullSizeUrl }) => (
+            <li class="min-w-0">
+              <figure>
+                <a
+                  href={fullSizeUrl}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`Enlarge ${caption}`}
+                  aria-haspopup="dialog"
+                  aria-controls="pcb-image-viewer"
+                  data-pcb-image
+                  data-width={image.width}
+                  data-height={image.height}
+                  class="block cursor-zoom-in overflow-hidden rounded-lg border border-line bg-surface-2 transition-colors hover:border-accent/60"
+                >
+                  <Image
+                    src={image}
+                    alt={caption}
+                    width={Math.min(640, image.width)}
+                    widths={[320, 640].filter((width) => width < image.width).concat(Math.min(960, image.width))}
+                    sizes="(min-width: 1050px) 20rem, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 88vw"
+                    loading="lazy"
+                    class="aspect-[4/3] w-full object-contain"
+                  />
+                </a>
+                <figcaption class="mt-2 text-sm leading-snug text-muted">{caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    </template>
+  </dialog>
+))}
+
+<dialog
+  id="pcb-image-viewer"
+  aria-labelledby="pcb-image-title"
+  class="m-auto w-fit max-w-[calc(100%-1.5rem)] overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-xl backdrop:bg-black/80"
+>
+  <div>
+    <header class="flex items-center justify-between gap-x-3 border-b border-line py-1 pr-2 pl-4">
+      <h3 id="pcb-image-title" class="min-w-0 text-sm font-semibold leading-snug"></h3>
+      <form method="dialog" class="shrink-0">
+        <button type="submit" autofocus aria-label="Close full-size image" class="grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-surface-2">
+          <Icon name="close" size={22} />
+        </button>
+      </form>
+    </header>
+    <div class="flex justify-center bg-surface-2">
+      <img alt="" class="block h-auto max-h-[calc(100dvh-6rem)] w-auto max-w-full object-contain" />
+    </div>
+  </div>
+</dialog>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-open-pcb]').forEach((button) => {
+    const dialog = document.querySelector<HTMLDialogElement>(`#${button.dataset.openPcb}`);
+    if (!dialog) return;
+
+    button.addEventListener('click', () => {
+      const lazy = dialog.querySelector<HTMLTemplateElement>('template[data-lazy]');
+      lazy?.replaceWith(lazy.content);
+      dialog.showModal();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+
+  const viewer = document.querySelector<HTMLDialogElement>('#pcb-image-viewer');
+  const fullImage = viewer?.querySelector('img');
+  const caption = viewer?.querySelector('#pcb-image-title');
+
+  if (fullImage && caption && typeof viewer?.showModal === 'function') {
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('[data-pcb-image]') : null;
+      const preview = link?.querySelector('img');
+      if (!link || !preview) return;
+
+      event.preventDefault();
+      caption.textContent = preview.alt;
+      fullImage.alt = preview.alt;
+      fullImage.width = Number(link.dataset.width);
+      fullImage.height = Number(link.dataset.height);
+      fullImage.src = link.href;
+      link.focus({ preventScroll: true });
+      viewer.showModal();
+    });
+
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener('close', () => {
+      if (!viewer.open) fullImage.removeAttribute('src');
+    });
+  }
+</script>

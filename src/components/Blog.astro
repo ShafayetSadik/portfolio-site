@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import Section from './Section.astro';
+import { blogPosts } from '../data/cv';
+---
+
+<Section id="blog" title="Blog">
+  <!-- Each article is a small card; several sit side by side on wider screens. -->
+  <ul data-reveal-group class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {blogPosts.map((post) => (
+      <li data-reveal-item>
+        <a href={post.url} target="_blank" rel="noopener" data-jelly class="post title-link">
+          <span class="flex items-center justify-between gap-2 text-xs text-muted">
+            {post.publication}
+            <Icon name="globe" size={15} class="shrink-0 text-accent" />
+          </span>
+          <h3 class="mt-2 text-[0.9375rem] font-semibold leading-snug">{post.title}</h3>
+          <p class="mt-1.5 line-clamp-2 text-[0.8125rem] leading-relaxed text-muted">{post.description}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .post {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background: var(--surface);
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  @media (hover: hover) {
+    .post:hover {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    }
+  }
+</style>
